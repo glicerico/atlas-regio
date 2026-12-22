@@ -5,7 +5,10 @@ import * as T from 'three'
 export const U = {
   uCam: { value: new T.Vector3() }, uSol: { value: new T.Vector3(0, 1, 0) }, uColorSol: { value: new T.Color() },
   uCielo: { value: new T.Color() }, uHorizonte: { value: new T.Color() }, uBruma: { value: new T.Color() },
-  uAlcance: { value: 9000 }, uNoche: { value: 0 }, uTema: { value: 0 },
+  uAlcance: { value: 9000 }, uNoche: { value: 0 },
+  // 0 natural, 1 color de la manzana (uTabla), 2 color por altura, 3 ciudad en tono neutro para que destaquen líneas y puntos
+  uTema: { value: 0 }, uTabla: { value: null as T.DataTexture | null },
+  uRampa: { value: Array.from({ length: 5 }, () => new T.Color()) }, uCortes: { value: [0, 0, 0, 0] },
 }
 const COMUN = /* glsl */ `
 uniform vec3 uCam, uSol, uColorSol, uCielo, uHorizonte, uBruma; uniform float uAlcance, uNoche;
@@ -20,10 +23,11 @@ vec3 conBruma(vec3 c) {
   return mix(c, b, 1. - exp(-pow(d, 1.35)));
 }`
 const FACHADA = /* glsl */ `
-varying vec3 vMuro; varying vec4 vDatos;
+varying vec3 vMuro; varying vec4 vDatos, vTema; uniform float uTema;
 float vidrio = 0., prendida = 0.;
 void fachada(inout vec3 c) {
   float tipo = vDatos.x, s = vDatos.y / 255., v = vMuro.y;
+  if (uTema > .5) c = mix(mix(c, vec3(.70, .69, .66), .75), vTema.rgb, vTema.a);
   if (vDatos.z > .5) { // azotea
     c *= .96 + .06 * azar(floor(vMuro.xz * .22));
     return;
@@ -40,8 +44,9 @@ void fachada(inout vec3 c) {
   float ventana = mix(medio, marco, cerca) * step(.2, v);
   vec3 tono = cristal ? mix(vec3(.05, .17, .29), vec3(.13, .33, .40), s * 1.6) : vec3(.20, .245, .27);
   tono *= mix(1., .72 + .56 * r, cerca);
-  c = mix(c, tono, ventana * (tipo < .5 ? .62 : tipo < 1.5 ? .7 : .93));
-  vidrio = ventana * (cristal ? 1. : torre ? .55 : .3);
+  float claro = uTema > .5 ? .3 : 1.;
+  c = mix(c, tono, claro * ventana * (tipo < .5 ? .62 : tipo < 1.5 ? .7 : .93));
+  vidrio = claro * ventana * (cristal ? 1. : torre ? .55 : .3);
   prendida = ventana * mix(.15, step(.7, azar(id * 1.7 + s * 37.)), cerca);
   c *= mix(.7, 1., smoothstep(-1., 10., v)); // oscurece junto al suelo
 }`
@@ -79,8 +84,11 @@ const REFLEJO = /* glsl */ `
   outgoingLight += vec3(1., .72, .38) * prendida * uNoche * .85;`
 
 export const edificios = preparar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), {
-  clave: 'edificios', atributos: 'attribute vec3 aMuro; attribute vec4 aDatos; varying vec3 vMuro; varying vec4 vDatos;',
-  vertice: 'vMuro = aMuro; vDatos = aDatos;', usa: FACHADA, color: 'fachada(diffuseColor.rgb);', salida: REFLEJO })
+  clave: 'edificios', atributos: `attribute vec3 aMuro; attribute vec4 aDatos; attribute float aManzana; varying vec3 vMuro; varying vec4 vDatos, vTema;
+    uniform float uTema, uCortes[4]; uniform vec3 uRampa[5]; uniform sampler2D uTabla;`,
+  vertice: `vMuro = aMuro; vDatos = aDatos; vTema = vec4(0.);
+    if (uTema > .5 && uTema < 1.5) { int m = int(aManzana + .5); vTema = texelFetch(uTabla, ivec2(m % 64, m / 64), 0); }
+    else if (uTema > 1.5 && uTema < 2.5) { int k = 0; for (int i = 0; i < 4; i++) if (aDatos.w >= uCortes[i]) k = i + 1; vTema = vec4(uRampa[k], .92); }`, usa: FACHADA, color: 'fachada(diffuseColor.rgb);', salida: REFLEJO })
 
 export const copas = preparar(new T.MeshLambertMaterial({ color: '#ffffff' }), {
   clave: 'copas', atributos: 'varying float vAlto;', vertice: 'vAlto = position.y;', usa: 'varying float vAlto;',

@@ -5,6 +5,7 @@ import './estilo.css'
 import { addProtocol, AttributionControl, Map as Mapa, setWorkerUrl } from 'maplibre-gl'
 import trabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Protocol } from 'pmtiles'
+import { iniciarCapas } from './capas'
 import { Ciudad, type Area } from './ciudad'
 import { buscarId, nodo } from './dom'
 import { estilo } from './estilo-mapa'
@@ -27,13 +28,15 @@ async function iniciar() {
   await Promise.all([document.fonts.load('500 16px "Archivo Variable"'), document.fonts.load('700 16px "Archivo Variable"')])
   setWorkerUrl(trabajador)
   addProtocol('pmtiles', new Protocol().tile)
-  const [o, s, e, n] = area.ciudad, v = VISTAS[0], conVista = location.hash.includes('v=')
+  const v = VISTAS[0], conVista = location.hash.includes('v=')
   const mapa = new Mapa({
     container: 'mapa', style: estilo(datos), center: v.centro, zoom: v.zoom, bearing: v.rumbo, pitch: v.inclinacion,
-    maxPitch: 84, minZoom: 12.2, maxZoom: 19, maxBounds: [[o - 0.12, s - 0.1], [e + 0.12, n + 0.1]], hash: 'v',
+    maxPitch: 84, minZoom: 9.8, maxZoom: 19, maxBounds: [[area.sierra[0], area.sierra[1]], [area.sierra[2], area.sierra[3]]], hash: 'v',
     canvasContextAttributes: { antialias: true }, attributionControl: false,
   })
   mapa.addControl(new AttributionControl({ compact: true }), 'bottom-right')
+  // En pantallas chicas los créditos empiezan plegados; el botón ⓘ los abre.
+  if (innerWidth <= 760) mapa.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
   mapa.addControl(new Navegacion(!matchMedia('(pointer: coarse)').matches), 'top-right')
   const ciudad = new Ciudad(area, datos, () => { document.documentElement.dataset.listo = '1' })
 
@@ -55,6 +58,7 @@ async function iniciar() {
     reloj.value = String(Math.round(horaDeAltura(hoy, 17) * 4) / 4)
     reloj.oninput = alumbrar
     alumbrar()
+    iniciarCapas(mapa, ciudad, datos)
   })
 
   const lista = buscarId('vistas')
@@ -62,11 +66,14 @@ async function iniciar() {
     const b = nodo('button', { type: 'button' }, w.nombre)
     b.setAttribute('aria-pressed', String(!conVista && i === 0))
     b.onclick = () => {
-      mapa.flyTo({ center: w.centro, zoom: w.zoom, bearing: w.rumbo, pitch: w.inclinacion, duration: 2600, essential: false })
+      mapa.stop()
+      mapa.flyTo({ center: w.centro, zoom: w.zoom, bearing: w.rumbo, pitch: w.inclinacion, duration: 2600 }, { lugar: true })
       for (const k of lista.children) k.setAttribute('aria-pressed', String(k === b))
     }
     lista.append(b)
   })
+  // Al moverse a otra parte, ningún lugar queda marcado.
+  mapa.on('movestart', (e) => { if (!('lugar' in e)) for (const k of lista.children) k.setAttribute('aria-pressed', 'false') })
   if (import.meta.env.DEV) Object.assign(window, { mapa, ciudad })
 }
 iniciar().catch((e) => { console.error(e); buscarId('mapa').append(nodo('p', { className: 'error' }, 'No se pudo abrir el mapa. Revisa tu conexión y vuelve a cargar la página.')) })

@@ -10,7 +10,7 @@ import { luz, type Sol } from './sol'
 import type { Pedido, Tesela } from './trabajador'
 
 export interface Monumento { id: string; nombre: string; centro: [number, number]; altura: number; fuente: string; base: number; paneles: Record<string, string>; vista: { zoom: number; rumbo: number; inclinacion: number } }
-export interface Area { id: string; nombre: string; ciudad: [number, number, number, number]; monumentos: Monumento[]; teselas: [number, number][] }
+export interface Area { id: string; nombre: string; ciudad: [number, number, number, number]; sierra: [number, number, number, number]; monumentos: Monumento[]; teselas: [number, number][] }
 
 const MOVIL = matchMedia('(pointer: coarse)').matches
 const RADIO = MOVIL ? 2600 : 5200 // metros alrededor de la vista donde hay edificios en 3D
@@ -49,6 +49,8 @@ export class Ciudad implements CustomLayerInterface {
   private foco = new T.Vector3()
   private focoSombra = new T.Vector3(1e9, 0, 0)
   private sucia = true
+  private lineas = new T.Group()
+  private deCerca = true // de lejos no se dibujan edificios: serían una mancha gris
   private vacio = new T.WebGLRenderTarget(1, 1)
   private ciega = new T.OrthographicCamera(1e7, 1e7 + 1, 1, 0, 0, 1)
   private arbolCerca = arbol(true)
@@ -81,6 +83,7 @@ export class Ciudad implements CustomLayerInterface {
     this.sol.shadow.bias = -0.0006
     this.sol.shadow.normalBias = 0.6
     this.escena.add(this.sol, this.sol.target, this.cielo)
+    this.sombra.excluir = this.lineas
     this.sombra.iniciar(gl, this.dibujo, this.origen, this.escala)
     for (let i = 0; i < (MOVIL ? 2 : 4); i++) {
       const t = new Worker(new URL('./trabajador.ts', import.meta.url), { type: 'module' })
@@ -104,7 +107,8 @@ export class Ciudad implements CustomLayerInterface {
   }
 
   private pedir() {
-    const c = this.mapa.getCenter()
+    const c = this.mapa.getCenter(), cerca = this.mapa.getZoom() > 12.4
+    if (cerca !== this.deCerca) { this.deCerca = cerca; this.ensuciar() }
     this.foco.copy(this.local([c.lng, c.lat]))
     const lado = 1 / 2 ** 15
     const lista = this.area.teselas.map(([x, y]) => ({ x, y, d: Math.hypot(((x + 0.5) * lado - this.origen[0]) / this.escala - this.foco.x, ((y + 0.5) * lado - this.origen[1]) / this.escala - this.foco.z) }))
@@ -118,11 +122,11 @@ export class Ciudad implements CustomLayerInterface {
     })
     for (const p of this.piezas.values()) if (p) {
       const d = Math.hypot(p.x - this.foco.x, p.z - this.foco.z)
-      p.grupo.visible = d < RADIO * 1.25
-      const cerca = d < (MOVIL ? 700 : 1300)
-      p.casas.setDrawRange(0, cerca ? Infinity : p.lejosIdx)
-      if (p.cerca) p.cerca.visible = cerca
-      if (p.lejos) p.lejos.visible = !cerca
+      p.grupo.visible = this.deCerca && d < RADIO * 1.25
+      const detalle = d < (MOVIL ? 700 : 1300)
+      p.casas.setDrawRange(0, detalle ? Infinity : p.lejosIdx)
+      if (p.cerca) p.cerca.visible = detalle
+      if (p.lejos) p.lejos.visible = !detalle
     }
     if (this.foco.distanceTo(this.focoSombra) > SUELO * 0.18) this.ensuciar()
   }
@@ -135,6 +139,7 @@ export class Ciudad implements CustomLayerInterface {
     g.setAttribute('color', new T.BufferAttribute(t.col, 4, true))
     g.setAttribute('aMuro', new T.BufferAttribute(t.muro, 3))
     g.setAttribute('aDatos', new T.BufferAttribute(t.datos, 4))
+    g.setAttribute('aManzana', new T.BufferAttribute(t.manzana, 1))
     g.setIndex(new T.BufferAttribute(t.idx, 1))
     g.computeBoundingSphere()
     const grupo = new T.Group(), casas = new T.Mesh(g, edificios)
@@ -160,6 +165,47 @@ export class Ciudad implements CustomLayerInterface {
     this.ensuciar()
     if ([...this.piezas.values()].every(Boolean)) this.alListo()
   }
+
+  /** Pinta los edificios: con el color de su manzana, por altura, en tono neutro o al natural (null). */
+  pintar(tema: null | { manzanas: (string | null)[] } | { rampa: string[]; cortes: number[] } | 'neutro') {
+    if (!tema) U.uTema.value = 0
+    else if (tema === 'neutro') U.uTema.value = 3
+    else if ('manzanas' in tema) {
+      const lado = 64, alto = Math.ceil((tema.manzanas.length + 1) / lado), d = new Uint8Array(lado * alto * 4), c = new T.Color()
+      tema.manzanas.forEach((h, i) => { if (h) d.set([...c.set(h).toArray().map((v) => Math.round(v * 255)), 235], (i + 1) * 4) })
+      U.uTabla.value?.dispose()
+      U.uTabla.value = new T.DataTexture(d, lado, alto)
+      U.uTabla.value.needsUpdate = true
+      U.uTema.value = 1
+    } else {
+      tema.rampa.forEach((h, i) => U.uRampa.value[i].set(h))
+      U.uCortes.value = tema.cortes
+      U.uTema.value = 2
+    }
+    this.mapa?.triggerRepaint()
+  }
+
+  /** Líneas del metro como cinta elevada; lo que tapan los edificios se ve tenue. */
+  ponerLineas(lineas: { color: string; obra?: number; p: [number, number, number][] }[]) {
+    for (const l of lineas) {
+      const v: number[] = [], ix: number[] = [], q = l.p.map(([x, y, z]) => this.local([x, y], z + 11)), a = l.obra ? 3.5 : 5
+      q.forEach((p, i) => {
+        const d = q[Math.min(i + 1, q.length - 1)].clone().sub(q[Math.max(i - 1, 0)]).setY(0).normalize()
+        v.push(p.x - d.z * a, p.y, p.z + d.x * a, p.x + d.z * a, p.y, p.z - d.x * a)
+        if (i) ix.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i)
+      })
+      const g = new T.BufferGeometry()
+      g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix)
+      for (const tenue of [true, false]) {
+        const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: l.color, side: T.DoubleSide, transparent: true, opacity: tenue ? 0.35 : 1, depthTest: !tenue, depthWrite: !tenue }))
+        m.renderOrder = tenue ? 1 : 2
+        this.lineas.add(m)
+      }
+    }
+    this.lineas.visible = false
+    this.escena.add(this.lineas)
+  }
+  verLineas(si: boolean) { this.lineas.visible = si; this.mapa?.triggerRepaint() }
 
   ensuciar() { this.sucia = true; this.mapa?.triggerRepaint() }
 
@@ -216,6 +262,7 @@ export class Sombra implements CustomLayerInterface {
   id = 'sombra-suelo'; type = 'custom' as const; renderingMode = '2d' as const
   terrainTileRevision = 0
   fuerza = 1; noche = 0
+  excluir?: T.Object3D
   private mapa?: Mapa
   private dibujo!: T.WebGLRenderer
   private blanco!: T.WebGLRenderTarget
@@ -291,6 +338,8 @@ export class Sombra implements CustomLayerInterface {
     this.camara.lookAt(foco.x, 0, foco.z)
     this.camara.updateMatrixWorld()
     const antes: [T.Mesh, T.Material][] = [], [muro, arbol, monumento] = this.materiales
+    const lineas = this.excluir?.visible
+    if (this.excluir) this.excluir.visible = false
     escena.traverseVisible((o) => { if (o instanceof T.Mesh) { antes.push([o, o.material as T.Material]); o.material = o instanceof T.InstancedMesh ? arbol : o.geometry.attributes.aMuro ? muro : monumento } })
     const previa = this.dibujo.shadowMap.enabled
     this.dibujo.shadowMap.enabled = false
@@ -303,9 +352,13 @@ export class Sombra implements CustomLayerInterface {
     this.dibujo.setRenderTarget(null)
     this.dibujo.shadowMap.enabled = previa
     for (const [o, m] of antes) o.material = m
+    if (this.excluir) this.excluir.visible = lineas!
     this.terrainTileRevision++
     this.mapa?.triggerRepaint()
   }
+
+  /** Obliga a volver a dibujar el piso: MapLibre lo guarda y no nota el cambio de capas. */
+  refrescar() { this.terrainTileRevision++; this.mapa?.triggerRepaint() }
 
   renderToTerrainTile(gl: WebGL2RenderingContext, { tileID }: CustomTerrainRenderInput) {
     const { x, y, z } = tileID.canonical, n = 2 ** z

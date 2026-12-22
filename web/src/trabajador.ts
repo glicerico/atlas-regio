@@ -7,7 +7,7 @@ import { PMTiles } from 'pmtiles'
 
 export interface Pedido { url: string; x: number; y: number; origen: [number, number]; escala: number }
 export interface Tesela {
-  clave: string; pos: Float32Array; nor: Int8Array; col: Uint8Array; muro: Float32Array; datos: Uint8Array; idx: Uint32Array; lejos: number // índices sin los detalles de azotea
+  clave: string; pos: Float32Array; nor: Int8Array; col: Uint8Array; muro: Float32Array; datos: Uint8Array; manzana: Uint16Array; idx: Uint32Array; lejos: number // índices sin los detalles de azotea
   arboles: Float32Array // x, y, z, altura, azar
 }
 const Z = 15, LADO = 1 / 2 ** Z
@@ -38,11 +38,12 @@ self.onmessage = async ({ data }: MessageEvent<Pedido>) => {
   if (!cruda) return void self.postMessage({ clave })
   const capas = new VectorTile(new PbfReader(new Uint8Array(cruda.data))).layers
   const pos: number[] = [], nor: number[] = [], col: number[] = [], muro: number[] = [], datos: number[] = [], detalle: number[] = []
-  let idx: number[] = []
+  const manzanas: number[] = []
+  let idx: number[] = [], manzana = 0
   const principal = idx
   const X = (v: number, e: number) => ((tx + v / e) * LADO - origen[0]) / escala, Y = (v: number, e: number) => ((ty + v / e) * LADO - origen[1]) / escala
   const punto = (p: number[], n: number[], c: number[], m: number[], d: number[]) => {
-    pos.push(...p); nor.push(n[0] * 127, n[1] * 127, n[2] * 127, 0); col.push(...c, 255); muro.push(...m); datos.push(...d)
+    pos.push(...p); nor.push(n[0] * 127, n[1] * 127, n[2] * 127, 0); col.push(...c, 255); muro.push(...m); datos.push(...d); manzanas.push(manzana)
     return pos.length / 3 - 1
   }
   /** Agrega un triángulo con el giro que corresponde a su normal. */
@@ -77,24 +78,25 @@ self.onmessage = async ({ data }: MessageEvent<Pedido>) => {
 
   const ed = capas.edificios
   for (let i = 0; i < (ed?.length ?? 0); i++) {
-    const f = ed.feature(i), { h, z, t } = f.properties as { h: number; z: number; t: number }, e = f.extent
-    const alto = h / 10, suelo = z / 10
+    const f = ed.feature(i), { h, z, t, m } = f.properties as { h: number; z: number; t: number; m: number }, e = f.extent
+    const alto = h / 10, suelo = z / 10, cm = Math.min(255, Math.round(alto))
+    manzana = m + 1 // 0 significa sin manzana
     const anillos = f.loadGeometry().map((a) => a.slice(0, -1).map((p) => [X(p.x, e), Y(p.y, e)])).filter((a) => a.length > 2)
     if (!anillos.length) continue
     const [ax, az] = anillos[0][0], s = azar(ax, az), semilla = Math.floor(s * 255)
     const c = MUROS[t][Math.floor(s * 997) % MUROS[t].length], ct = TECHOS[t][Math.floor(s * 7919) % TECHOS[t].length]
     const pretil = t === 0 ? 0.35 : 0.9
-    for (const a of anillos) paredes(a, suelo - 5, suelo + alto, alto, c, [t, semilla, 0, 0])
-    techo(anillos, suelo + alto - pretil, alto, ct, [t, semilla, 1, 0])
+    for (const a of anillos) paredes(a, suelo - 5, suelo + alto, alto, c, [t, semilla, 0, cm])
+    techo(anillos, suelo + alto - pretil, alto, ct, [t, semilla, 1, cm])
 
     // Cuartos de azotea y equipos: decorativos, dentro de la huella.
     const xs = anillos[0].map((p) => p[0]), zs = anillos[0].map((p) => p[1])
     const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], area = (x1 - x0) * (z1 - z0)
     const cuantos = t === 0 ? (s > 0.45 ? 1 : 0) : Math.min(5, 1 + Math.floor(area / 700))
     const p0 = anillos[0], largo = (k: number) => Math.hypot(p0[(k + 1) % p0.length][0] - p0[k][0], p0[(k + 1) % p0.length][1] - p0[k][1])
-    let m = 0
-    p0.forEach((_, k) => { if (largo(k) > largo(m)) m = k })
-    const L = largo(m), ex = [(p0[(m + 1) % p0.length][0] - p0[m][0]) / L, (p0[(m + 1) % p0.length][1] - p0[m][1]) / L]
+    let w = 0
+    p0.forEach((_, k) => { if (largo(k) > largo(w)) w = k })
+    const L = largo(w), ex = [(p0[(w + 1) % p0.length][0] - p0[w][0]) / L, (p0[(w + 1) % p0.length][1] - p0[w][1]) / L]
     idx = detalle
     for (let k = 0; k < cuantos; k++) {
       const r = (j: number) => azar(ax + k * 3.1, az + j * 7.7)
@@ -104,8 +106,8 @@ self.onmessage = async ({ data }: MessageEvent<Pedido>) => {
       const dentro = (p: number[]) => { let q = false; for (let a = 0, b = p0.length - 1; a < p0.length; b = a++) if ((p0[a][1] > p[1]) !== (p0[b][1] > p[1]) && p[0] < (p0[b][0] - p0[a][0]) * (p[1] - p0[a][1]) / (p0[b][1] - p0[a][1]) + p0[a][0]) q = !q; return q }
       if (!caja.every(dentro)) continue
       const y0 = suelo + alto - pretil, a = t === 0 ? 1.5 : t === 2 ? 3.6 : 2.2
-      paredes(caja, y0, y0 + a, alto + a, ct, [3, semilla, 2, 0])
-      techo([caja], y0 + a, alto + a, ct, [3, semilla, 1, 0])
+      paredes(caja, y0, y0 + a, alto + a, ct, [3, semilla, 2, cm])
+      techo([caja], y0 + a, alto + a, ct, [3, semilla, 1, cm])
     }
     idx = principal
   }
@@ -116,6 +118,6 @@ self.onmessage = async ({ data }: MessageEvent<Pedido>) => {
     arboles.set([X(p.x, f.extent), z / 10, Y(p.y, f.extent), h / 10, azar(p.x, p.y)], i * 5)
   }
   const t: Tesela = { clave, pos: new Float32Array(pos), nor: new Int8Array(nor), col: new Uint8Array(col), muro: new Float32Array(muro),
-    datos: new Uint8Array(datos), idx: new Uint32Array(principal.concat(detalle)), lejos: principal.length, arboles }
-  ;(self as unknown as Worker).postMessage(t, [t.pos.buffer, t.nor.buffer, t.col.buffer, t.muro.buffer, t.datos.buffer, t.idx.buffer, t.arboles.buffer])
+    datos: new Uint8Array(datos), manzana: new Uint16Array(manzanas), idx: new Uint32Array(principal.concat(detalle)), lejos: principal.length, arboles }
+  ;(self as unknown as Worker).postMessage(t, [t.pos.buffer, t.nor.buffer, t.col.buffer, t.muro.buffer, t.datos.buffer, t.manzana.buffer, t.idx.buffer, t.arboles.buffer])
 }

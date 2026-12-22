@@ -6,7 +6,7 @@ import time
 
 from comun import cargar_area
 
-PASOS = ["terreno", "imagen", "calles", "ciudad"]
+PASOS = ["terreno", "imagen", "calles", "poblacion", "ciudad", "movilidad", "entorno", "servicios", "aire"]
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

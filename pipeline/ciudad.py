@@ -11,7 +11,7 @@ import shapely
 from pmtiles.tile import Compression, TileType
 
 from arboles import arboles_utm
-from comun import A_MERC, A_UTM, DE_UTM, R, RAIZ, escribir_pmtiles, transform
+from comun import A_MERC, A_UTM, CACHE, DE_UTM, R, RAIZ, escribir_pmtiles, transform
 from edificios import edificios_utm
 from terreno import elevacion
 
@@ -46,6 +46,12 @@ def procesar(area):
     np.minimum.at(bajo, dueno, z)
     medio = np.bincount(dueno, z) / np.bincount(dueno)
 
+    # Manzana de cada edificio, para pintarlo con el dato de su manzana (posición en manzanas.json).
+    arbol = shapely.STRtree(shapely.get_parts(shapely.from_wkb((CACHE / f"manzanas-{area.config['id']}.wkb").read_bytes())))
+    (i, j), d = arbol.query_nearest(shapely.centroid(geoms), max_distance=25, return_distance=True, all_matches=False)
+    manzana = np.full(len(geoms), -1)
+    manzana[i] = j
+
     arboles = arboles_utm(area, geoms)
     teselas = {}
     cual = lambda mx, my: (math.floor((mx + R) / LADO), math.floor((R - my) / LADO))
@@ -56,7 +62,7 @@ def procesar(area):
         # Tipo sólo para el aspecto: 0 casa, 1 edificio medio, 2 torre, 3 nave o plaza comercial.
         tipo = 2 if h > 38 else 3 if area_m2 > 1800 and h < 16 else 1 if h > 10.5 or area_m2 > 700 else 0
         teselas.setdefault(cual(c.x, c.y), {"edificios": [], "arboles": []})["edificios"].append(
-            {"geometry": g, "properties": {"h": round(h * 10), "z": round(bajo[i] * 10), "t": tipo, **({"n": e[3]} if e[3] else {})}})
+            {"geometry": g, "properties": {"h": round(h * 10), "z": round(bajo[i] * 10), "t": tipo, "m": int(manzana[i]), **({"n": e[3]} if e[3] else {})}})
     lon, lat = DE_UTM(arboles[:, 0], arboles[:, 1])
     mx, my = A_MERC(lon, lat)
     suelo = elevacion(area.ciudad, lon, lat)
