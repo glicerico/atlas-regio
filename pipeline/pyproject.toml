@@ -1,0 +1,7 @@
+[project]
+name = "atlas-regio-pipeline"
+version = "0.1.0"
+description = "Descarga y convierte los datos abiertos de Atlas Regio"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = ["duckdb", "mapbox-vector-tile", "numpy", "osmium", "pillow", "pmtiles", "pyproj", "rasterio", "scipy", "shapely>=2"]

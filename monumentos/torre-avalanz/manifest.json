@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "torre-avalanz",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre Avalanz",
+  "center": [
+    -100.33391,
+    25.64865
+  ],
+  "height_m": 167,
+  "height_source": "https://www.skyscrapercenter.com/city/san-pedro-garza-garcia/buildings",
+  "panels": {
+    "0": "vidrio",
+    "1": "concreto",
+    "2": "metal",
+    "3": "azotea",
+    "4": "sombra"
+  }
+}

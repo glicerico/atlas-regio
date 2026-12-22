@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "puente-de-la-unidad",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Puente de la Unidad",
+  "center": [
+    -100.38019,
+    25.66768
+  ],
+  "height_m": 134,
+  "height_source": "https://structurae.net/en/structures/puente-de-la-unidad",
+  "panels": {
+    "0": "concreto",
+    "1": "tirante",
+    "2": "asfalto",
+    "3": "raya",
+    "4": "sombra"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "torre-koi",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre KOI",
+  "center": [
+    -100.32195,
+    25.64202
+  ],
+  "height_m": 279.1,
+  "height_source": "https://www.skyscrapercenter.com/building/torre-koi/13057",
+  "panels": {
+    "0": "vidrio",
+    "1": "vidrio-claro",
+    "2": "metal",
+    "3": "azotea",
+    "4": "piedra",
+    "5": "sombra"
+  }
+}

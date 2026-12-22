@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atlas Regio · Monterrey en 3D</title>
+  <meta name="description" content="Mapa abierto en 3D de Monterrey y San Pedro: edificios, árboles, cerros y sombras a cada hora.">
+  <link rel="icon" href="marca.svg">
+</head>
+<body>
+  <main id="mapa" aria-label="Mapa 3D de Monterrey"></main>
+  <header>
+    <svg viewBox="0 0 64 30" width="50" height="24" aria-hidden="true"><path d="M1 29 15 15l5 3 8-15 5 7 4-4 9 14 5-3 12 12z" fill="currentColor"/></svg>
+    <h1>Atlas Regio</h1>
+    <p>Monterrey en 3D</p>
+  </header>
+  <nav id="vistas" aria-label="Lugares"></nav>
+  <form id="sol" onsubmit="return false">
+    <label for="reloj">Hora</label>
+    <input id="reloj" type="range" min="6" max="20" step="0.25" value="17">
+    <output id="hora" for="reloj"></output>
+  </form>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

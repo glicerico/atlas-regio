@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import '@fontsource-variable/archivo/wdth.css'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import './estilo.css'
+import { addProtocol, AttributionControl, Map as Mapa, setWorkerUrl } from 'maplibre-gl'
+import trabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import { Protocol } from 'pmtiles'
+import { Ciudad, type Area } from './ciudad'
+import { buscarId, nodo } from './dom'
+import { estilo } from './estilo-mapa'
+import { Navegacion } from './navegar'
+import { css, horaDeAltura, luz, posicion } from './sol'
+
+const datos = 'datos/monterrey'
+interface Vista { nombre: string; centro: [number, number]; zoom: number; rumbo: number; inclinacion: number }
+const VISTAS: Vista[] = [
+  { nombre: 'Valle Oriente', centro: [-100.3250, 25.6432], zoom: 15.95, rumbo: 99, inclinacion: 80 },
+  { nombre: 'Sierra Madre', centro: [-100.3285, 25.6405], zoom: 15.6, rumbo: 206, inclinacion: 83.5 },
+  { nombre: 'Puente de la Unidad', centro: [-100.3799, 25.6688], zoom: 16.1, rumbo: 118, inclinacion: 76 },
+  { nombre: 'Obispado', centro: [-100.3462, 25.6700], zoom: 15.3, rumbo: 158, inclinacion: 76 },
+  { nombre: 'Todo el valle', centro: [-100.3440, 25.6530], zoom: 13.7, rumbo: 170, inclinacion: 74 },
+]
+
+async function iniciar() {
+  const area: Area = await fetch(`${datos}/area.json`).then((r) => r.json())
+  // La letra debe estar lista antes: el mapa la usa para dibujar los nombres.
+  await Promise.all([document.fonts.load('500 16px "Archivo Variable"'), document.fonts.load('700 16px "Archivo Variable"')])
+  setWorkerUrl(trabajador)
+  addProtocol('pmtiles', new Protocol().tile)
+  const [o, s, e, n] = area.ciudad, v = VISTAS[0], conVista = location.hash.includes('v=')
+  const mapa = new Mapa({
+    container: 'mapa', style: estilo(datos), center: v.centro, zoom: v.zoom, bearing: v.rumbo, pitch: v.inclinacion,
+    maxPitch: 84, minZoom: 12.2, maxZoom: 19, maxBounds: [[o - 0.12, s - 0.1], [e + 0.12, n + 0.1]], hash: 'v',
+    canvasContextAttributes: { antialias: true }, attributionControl: false,
+  })
+  mapa.addControl(new AttributionControl({ compact: true }), 'bottom-right')
+  mapa.addControl(new Navegacion(!matchMedia('(pointer: coarse)').matches), 'top-right')
+  const ciudad = new Ciudad(area, datos, () => { document.documentElement.dataset.listo = '1' })
+
+  const reloj = buscarId<HTMLInputElement>('reloj'), hoy = new Date()
+  const alumbrar = () => {
+    const h = Number(reloj.value), p = posicion(hoy, h), l = luz(p.altura)
+    buscarId('hora').textContent = `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`
+    ciudad.ponerSol(p)
+    mapa.setSky({ 'sky-color': css(l.cielo), 'horizon-color': css(l.horizonte), 'fog-color': css(l.bruma), 'sky-horizon-blend': 0.85, 'horizon-fog-blend': 0.55, 'fog-ground-blend': 0.32 })
+    mapa.setPaintProperty('laderas', 'hillshade-illumination-direction', p.azimut)
+    mapa.setPaintProperty('laderas', 'hillshade-exaggeration', p.altura < -2 ? 0.25 : 0.62)
+    document.documentElement.dataset.noche = l.noche > 0.6 ? '1' : ''
+  }
+  mapa.on('style.load', () => {
+    mapa.setTerrain({ source: 'terreno', exaggeration: 1 })
+    mapa.addLayer(ciudad, 'nombres-calles')
+    mapa.addLayer(ciudad.sombra, 'ciudad')
+    // Media tarde: el sol a 17° da sombras largas sin apagar los colores.
+    reloj.value = String(Math.round(horaDeAltura(hoy, 17) * 4) / 4)
+    reloj.oninput = alumbrar
+    alumbrar()
+  })
+
+  const lista = buscarId('vistas')
+  VISTAS.forEach((w, i) => {
+    const b = nodo('button', { type: 'button' }, w.nombre)
+    b.setAttribute('aria-pressed', String(!conVista && i === 0))
+    b.onclick = () => {
+      mapa.flyTo({ center: w.centro, zoom: w.zoom, bearing: w.rumbo, pitch: w.inclinacion, duration: 2600, essential: false })
+      for (const k of lista.children) k.setAttribute('aria-pressed', String(k === b))
+    }
+    lista.append(b)
+  })
+  if (import.meta.env.DEV) Object.assign(window, { mapa, ciudad })
+}
+iniciar().catch((e) => { console.error(e); buscarId('mapa').append(nodo('p', { className: 'error' }, 'No se pudo abrir el mapa. Revisa tu conexión y vuelve a cargar la página.')) })
