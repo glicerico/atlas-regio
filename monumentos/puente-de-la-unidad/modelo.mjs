@@ -5,7 +5,7 @@ export const PANELES = { concreto: [0, '#e9e4d9'], tirante: [1, '#f4f4f0'], asfa
 export const ficha = {
   name: 'Puente de la Unidad', center: [-100.38019, 25.66768], height_m: 134,
   height_source: 'https://structurae.net/en/structures/puente-de-la-unidad',
-  visor: { quita: 0, vista: { zoom: 15.6, rumbo: 62, inclinacion: 72 } },
+  visor: { quita: [], vista: { zoom: 15.6, rumbo: 62, inclinacion: 72 } },
 }
 const G = -0.7 * Math.PI / 180, H = 134, TABLERO = 7
 

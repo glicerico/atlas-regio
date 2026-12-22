@@ -45,9 +45,18 @@ def copas(area):
 def arboles_utm(area, edificios):
     """Matriz (x, y, altura): la punta de cada copa, sin las que caen sobre un techo."""
     a, t = copas(area)
-    techos = rasterize(edificios, out_shape=a.shape, transform=t, all_touched=True)
-    a = np.where(techos == 1, 0, a)
-    b = gaussian_filter(a, 0.8) + (np.arange(a.size).reshape(a.shape) * 7919 % 1009) / 1e5  # desempate estable
-    punta = (a >= ALTURA_MIN) & (b == maximum_filter(b, footprint=np.hypot(*np.mgrid[-4:5, -4:5]) <= 4.3))
-    i, j = np.nonzero(punta)
-    return np.c_[t.c + j + 0.5, t.f - i - 0.5, a[i, j]]
+    techos = rasterize(edificios, out_shape=a.shape, transform=t, all_touched=True, dtype=np.uint8)
+    alto, ancho = a.shape
+    disco, orilla, paso, salen = np.hypot(*np.mgrid[-4:5, -4:5]) <= 4.3, 10, 2000, []
+    for y in range(0, alto, paso):  # por bloques con orilla, para no llenar la memoria
+        for x in range(0, ancho, paso):
+            y0, x0 = max(y - orilla, 0), max(x - orilla, 0)
+            corte = np.s_[y0:min(y + paso + orilla, alto), x0:min(x + paso + orilla, ancho)]
+            v = np.where(techos[corte] == 1, 0, a[corte])
+            i, j = np.ogrid[y0:y0 + v.shape[0], x0:x0 + v.shape[1]]
+            b = gaussian_filter(v, 0.8) + ((i * ancho + j) * 7919 % 1009) / 1e5  # desempate estable
+            i, j = np.nonzero((v >= ALTURA_MIN) & (b == maximum_filter(b, footprint=disco)))
+            h, i, j = v[i, j], i + y0, j + x0
+            ok = (i >= y) & (i < y + paso) & (j >= x) & (j < x + paso)
+            salen.append(np.c_[t.c + j[ok] + 0.5, t.f - i[ok] - 0.5, h[ok]])
+    return np.concatenate(salen)

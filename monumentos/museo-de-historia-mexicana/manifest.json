@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "museo-de-historia-mexicana",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Museo de Historia Mexicana",
+  "center": [
+    -100.3064,
+    25.67161
+  ],
+  "height_m": 24,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "blanco",
+    "1": "sombra",
+    "2": "azotea",
+    "3": "madera",
+    "4": "junta"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "tec-de-monterrey",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Rectoría y CETEC, Tecnológico de Monterrey",
+  "center": [
+    -100.29088,
+    25.651
+  ],
+  "height_m": 27,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "vidrio",
+    "2": "mural",
+    "3": "rojo",
+    "4": "sombra",
+    "5": "azotea",
+    "6": "gris",
+    "7": "oro"
+  }
+}

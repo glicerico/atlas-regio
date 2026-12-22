@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "fuente-de-neptuno",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Fuente de Neptuno (Fuente de la Vida)",
+  "center": [
+    -100.31007,
+    25.66841
+  ],
+  "height_m": 11,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "cantera",
+    "1": "agua",
+    "2": "bronce",
+    "3": "espuma",
+    "4": "oscura"
+  }
+}

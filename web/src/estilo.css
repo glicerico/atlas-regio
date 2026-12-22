@@ -15,6 +15,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #vistas button { border: 0; background: none; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 550; white-space: nowrap; }
 #vistas button:hover { background: rgba(28, 43, 69, .08); }
 #vistas button[aria-pressed=true] { background: var(--tinta); color: #fff; }
+#abrir-monumentos { background: rgba(28, 43, 69, .08) !important; }
+#abrir-monumentos[aria-expanded=true] { background: var(--acento) !important; color: #fff; }
+#monumentos { position: fixed; z-index: 3; left: 20px; bottom: 82px; width: 372px; max-height: min(60vh, 520px); overflow-y: auto; background: #fffdf9; border-radius: 12px; box-shadow: 0 6px 24px rgba(28, 43, 69, .28); padding: 6px; }
+#monumentos button { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; width: 100%; border: 0; background: none; border-radius: 8px; padding: 9px 11px; font-size: 14px; font-weight: 550; text-align: left; line-height: 1.25; }
+#monumentos button:hover { background: rgba(28, 43, 69, .08); }
+#monumentos small { font-size: 12.5px; font-weight: 450; color: #56637a; white-space: nowrap; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 
 #sol { right: 20px; display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 16px; font-size: 14px; font-weight: 550; }
@@ -69,6 +75,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   header svg { width: 48px; height: 24px; }
   #vistas { left: 10px; right: 10px; bottom: 12px; max-width: none; }
   #sol { left: 10px; right: 10px; bottom: 74px; }
+  #monumentos { left: 10px; right: 10px; bottom: 74px; width: auto; max-height: 58vh; }
   #reloj { flex: 1; width: auto; }
   .maplibregl-ctrl-bottom-right { bottom: 128px; right: 2px; }
 }

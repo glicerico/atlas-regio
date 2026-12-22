@@ -7,7 +7,7 @@ export const ficha = {
   name: 'Torre KOI', center: [-100.32195, 25.64202], height_m: 279.1,
   height_source: 'https://www.skyscrapercenter.com/building/torre-koi/13057',
   // Overture: huellas que reemplaza el modelo, por cercanía en metros.
-  visor: { quita: 24, vista: { zoom: 15.7, rumbo: 118, inclinacion: 74 } },
+  visor: { quita: [[0, 0, 24]], vista: { zoom: 15.7, rumbo: 118, inclinacion: 74 } },
 }
 const G = 5.5, H = 279.1
 

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "torre-ciudadana",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre Ciudadana (Centro de Gobierno Plaza Cívica)",
+  "center": [
+    -100.29226,
+    25.67569
+  ],
+  "height_m": 180,
+  "height_source": "https://www.skyscrapercenter.com/city/monterrey/buildings",
+  "panels": {
+    "0": "cantera",
+    "1": "vidrio",
+    "2": "losa",
+    "3": "azotea",
+    "4": "junta"
+  }
+}

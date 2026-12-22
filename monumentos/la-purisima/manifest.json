@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "la-purisima",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Basílica de la Purísima",
+  "center": [
+    -100.32633,
+    25.66973
+  ],
+  "height_m": 30,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "piedra",
+    "2": "sombra",
+    "3": "vitral",
+    "4": "bronce",
+    "5": "clara"
+  }
+}

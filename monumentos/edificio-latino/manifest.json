@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "edificio-latino",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Edificio Latino",
+  "center": [
+    -100.31106,
+    25.67093
+  ],
+  "height_m": 122,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "blanco",
+    "1": "vidrio",
+    "2": "azotea",
+    "3": "metal",
+    "4": "base"
+  }
+}

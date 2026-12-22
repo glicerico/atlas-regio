@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Genera cada monumento en monumentos/<id>/ y lo copia al visor: npm run monumentos
-import { cpSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -32,7 +32,7 @@ async function escribir(forma, nombre, ruta) {
 }
 
 const indice = []
-for (const id of ['torre-koi', 'torre-avalanz', 'puente-de-la-unidad']) {
+for (const id of readdirSync(AQUI).filter((d) => existsSync(join(AQUI, d, 'modelo.mjs'))).sort()) {
   const m = await import(`./${id}/modelo.mjs`), dir = join(AQUI, id)
   const { visor, ...datos } = m.ficha
   const manifiesto = {

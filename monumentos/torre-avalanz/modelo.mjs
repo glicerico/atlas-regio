@@ -6,7 +6,7 @@ export const PANELES = { vidrio: [0, '#24405f'], concreto: [1, '#ebe6dc'], metal
 export const ficha = {
   name: 'Torre Avalanz', center: [-100.33391, 25.64865], height_m: 167,
   height_source: 'https://www.skyscrapercenter.com/city/san-pedro-garza-garcia/buildings',
-  visor: { quita: 16, vista: { zoom: 16.2, rumbo: 35, inclinacion: 72 } },
+  visor: { quita: [[0, 0, 16]], vista: { zoom: 16.2, rumbo: 35, inclinacion: 72 } },
 }
 const G = 1.5, H = 167
 

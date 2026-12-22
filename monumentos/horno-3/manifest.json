@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "horno-3",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Horno 3 (Museo del Acero)",
+  "center": [
+    -100.28272,
+    25.67633
+  ],
+  "height_m": 70,
+  "height_source": "https://www.dezeen.com/2008/09/05/horno-3-by-grimshaw/",
+  "panels": {
+    "0": "acero",
+    "1": "oxido",
+    "2": "lamina",
+    "3": "vidrio",
+    "4": "pasto",
+    "5": "concreto",
+    "6": "oscuro"
+  }
+}

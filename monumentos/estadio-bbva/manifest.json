@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "estadio-bbva",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Estadio BBVA",
+  "center": [
+    -100.24446,
+    25.66913
+  ],
+  "height_m": 49,
+  "height_source": "https://www.tvazteca.com/aztecanoticias/la-capacidad-maxima-del-cuarto-estadio-mas-grande-mexico-para-la-copa-mundial-la/",
+  "panels": {
+    "0": "metal",
+    "1": "sombra",
+    "2": "azul",
+    "3": "blanco",
+    "4": "pasto",
+    "5": "raya",
+    "6": "concreto"
+  }
+}

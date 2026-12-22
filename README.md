@@ -1,20 +1,20 @@
 # Atlas Regio
 
-**[Abrir el mapa](https://glicerico.github.io/atlas-regio/)**
+**[Abrir el mapa](https://atlas-monterrey.com/)**
 
-Monterrey en 3D: edificios, árboles, cerros y sombras a cada hora. Es un prototipo: los edificios en 3D cubren el centro del valle (Valle Oriente, San Pedro y Obispado) y las capas de datos, toda la zona metropolitana.
+Monterrey en 3D: edificios, árboles, cerros y sombras a cada hora. Es un prototipo: hay 235 mil edificios en 3D, de San Pedro a los dos estadios, y 27 monumentos modelados a mano; las capas de datos cubren toda la zona metropolitana.
 
 ## Verlo en tu computadora
 
 Necesitas [uv](https://docs.astral.sh/uv/) y Node 22 o más reciente.
 
 ```sh
-cd pipeline && uv run construir.py monterrey   # descarga y prepara los datos
-cd ../web && npm install && npm run monumentos # genera los modelos
-npm run dev                                    # http://localhost:5180
+cd web && npm install && npm run monumentos     # genera los modelos
+cd ../pipeline && uv run construir.py monterrey # descarga y prepara los datos
+cd ../web && npm run dev                        # http://localhost:5180
 ```
 
-Antes del primer paso, guarda el [extracto de México de Geofabrik](https://download.geofabrik.de/north-america/mexico-latest.osm.pbf) en `cache/mexico.osm.pbf`.
+Antes de preparar los datos, guarda el [extracto de México de Geofabrik](https://download.geofabrik.de/north-america/mexico-latest.osm.pbf) en `cache/mexico.osm.pbf`.
 
 `construir.py monterrey calles` rehace un solo paso. Los pasos son `terreno`, `imagen`, `calles`, `poblacion`, `ciudad`, `movilidad`, `entorno`, `servicios` y `aire`.
 
@@ -43,7 +43,46 @@ No hay capa de rutas de camión: la fuente abierta sólo tiene fragmentos. Tampo
 - Los empleos son estimaciones a partir del rango de personal que publica el DENUE.
 - De los choques sólo se usan lugar, tipo y gravedad; no se copian datos de las personas.
 - Las capas de inundación y laderas son informativas y no sustituyen un estudio del terreno.
-- Las alturas de edificios son estimaciones satelitales; las de los tres monumentos vienen de una fuente publicada, citada en su `manifest.json`.
+- Las alturas de edificios son registros abiertos o estimaciones satelitales.
+- El suelo bajo cada monumento está emparejado: el relieve original trae montículos donde hay edificios grandes.
+
+## Alturas de los monumentos
+
+Los modelos son geometría propia, hecha con código en `monumentos/<id>/modelo.mjs` a partir de huellas de OpenStreetMap y Overture y de fotografías de referencia; no usan texturas ni fotos. Son versiones simplificadas.
+
+Cuando no encontramos una altura publicada, la estimamos con la medición satelital de Google Open Buildings y las proporciones de las fotos. **Esas cifras no son mediciones**; en el mapa aparecen con "aprox.". Si conoces una fuente, abre un reporte.
+
+| Monumento | Altura del modelo | Origen |
+|---|---|---|
+| Torre Rise (en construcción) | 412 m | [Publicada](https://sintesis.mx/2026/11/03/cemex-ancore-concluyen-colado-torre-rise-monterrey/) |
+| Torres Obispado (T.Op) | 305.3 m | [Publicada](https://www.skyscrapercenter.com/city/monterrey/buildings) |
+| Torre KOI | 279.1 m | [Publicada](https://www.skyscrapercenter.com/building/torre-koi/13057) |
+| Pabellón M | 207.6 m | [Publicada](https://www.skyscrapercenter.com/monterrey/pabellon-m/1520/) |
+| Torre Ciudadana (Centro de Gobierno Plaza Cívica) | 180 m | [Publicada](https://www.skyscrapercenter.com/city/monterrey/buildings) |
+| Torre Avalanz | 167 m | [Publicada](https://www.skyscrapercenter.com/city/san-pedro-garza-garcia/buildings) |
+| Puente de la Unidad | 134 m | [Publicada](https://structurae.net/en/structures/puente-de-la-unidad) |
+| Asta bandera del Cerro del Obispado | 100.6 m | [Publicada](https://es.wikipedia.org/wiki/Bandera_de_M%C3%A9xico) |
+| Horno 3 (Museo del Acero) | 70 m | [Publicada](https://www.dezeen.com/2008/09/05/horno-3-by-grimshaw/) |
+| Faro del Comercio | 69.8 m | [Publicada](https://es.wikipedia.org/wiki/Faro_del_Comercio) |
+| Estadio BBVA | 49 m | [Publicada](https://www.tvazteca.com/aztecanoticias/la-capacidad-maxima-del-cuarto-estadio-mas-grande-mexico-para-la-copa-mundial-la/) |
+| Arco de la Independencia | 25 m | [Publicada](https://ru.historicas.unam.mx/handle/20.500.12525/1115) |
+| Edificio Latino | 122 m | Estimación propia |
+| Tribunal Superior de Justicia | 64 m | Estimación propia |
+| Basílica de Nuestra Señora del Roble | 58 m | Estimación propia |
+| Catedral Metropolitana de Monterrey | 46 m | Estimación propia |
+| Arena Monterrey | 36 m | Estimación propia |
+| Congreso del Estado de Nuevo León | 32 m | Estimación propia |
+| Basílica de la Purísima | 30 m | Estimación propia |
+| Rectoría y CETEC, Tecnológico de Monterrey | 27 m | Estimación propia |
+| Palacio de Gobierno de Nuevo León | 26 m | Estimación propia |
+| Estadio Universitario (El Volcán) | 24 m | Estimación propia |
+| Museo de Historia Mexicana | 24 m | Estimación propia |
+| Teatro de la Ciudad | 22 m | Estimación propia |
+| Palacio del Obispado | 20 m | Estimación propia |
+| Museo de Arte Contemporáneo de Monterrey (MARCO) | 17 m | Estimación propia |
+| Fuente de Neptuno (Fuente de la Vida) | 11 m | Estimación propia |
+
+La Torre Rise está en obra: el modelo muestra la estructura de 412 m reportada en noviembre de 2026. Con la antena medirá 484 m. La altura del Arco de la Independencia suma 19 m del arco y unos 6 m de la escultura.
 
 ## Fuentes
 

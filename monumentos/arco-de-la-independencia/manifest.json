@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "arco-de-la-independencia",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Arco de la Independencia",
+  "center": [
+    -100.31802,
+    25.68447
+  ],
+  "height_m": 25,
+  "height_source": "https://ru.historicas.unam.mx/handle/20.500.12525/1115",
+  "panels": {
+    "0": "cantera",
+    "1": "clara",
+    "2": "bronce",
+    "3": "sombra"
+  }
+}

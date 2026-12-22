@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "museo-marco",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Museo de Arte Contemporáneo de Monterrey (MARCO)",
+  "center": [
+    -100.3098,
+    25.66469
+  ],
+  "height_m": 17,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "muro",
+    "1": "zoclo",
+    "2": "columna",
+    "3": "sombra",
+    "4": "bronce",
+    "5": "azotea",
+    "6": "patio"
+  }
+}

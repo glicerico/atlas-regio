@@ -30,10 +30,13 @@ def _codificar(x):
 def procesar(area):
     monumentos = json.loads((RAIZ / "web/public/monumentos/indice.json").read_text())
     todos = edificios_utm(area)
-    quitar = set()
+    quitar, sin_arboles = set(), []
     for m in monumentos:
-        c = shapely.Point(*A_UTM(*m["centro"])).buffer(m["quita"]) if m["quita"] else None
-        if c:
+        # "quita": círculos [este, norte, radio] en metros desde el centro; borran los edificios genéricos de ese lugar.
+        x, y = A_UTM(*m["centro"])
+        for u, v, r in m.pop("quita"):
+            c = shapely.Point(x + u, y + v).buffer(r)
+            sin_arboles.append(c)
             quitar |= {i for i, e in enumerate(todos) if e[0].centroid.within(c) or (e[0].intersects(c) and e[0].intersection(c).area > 0.4 * e[0].area)}
         m["base"] = round(float(elevacion(area.ciudad, *m["centro"])), 1)
     todos = [e for i, e in enumerate(todos) if i not in quitar]
@@ -53,6 +56,7 @@ def procesar(area):
     manzana[i] = j
 
     arboles = arboles_utm(area, geoms)
+    arboles = arboles[~shapely.contains_xy(shapely.union_all(sin_arboles), arboles[:, 0], arboles[:, 1])]
     teselas = {}
     cual = lambda mx, my: (math.floor((mx + R) / LADO), math.floor((R - my) / LADO))
     enm = np.array([transform(A_MERC, transform(DE_UTM, g)) for g in geoms], dtype=object)

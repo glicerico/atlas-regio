@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "congreso-del-estado",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Congreso del Estado de Nuevo León",
+  "center": [
+    -100.31091,
+    25.66929
+  ],
+  "height_m": 32,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "vidrio",
+    "2": "azotea",
+    "3": "sombra"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "pabellon-m",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Pabellón M",
+  "center": [
+    -100.317,
+    25.6656
+  ],
+  "height_m": 207.6,
+  "height_source": "https://www.skyscrapercenter.com/monterrey/pabellon-m/1520/",
+  "panels": {
+    "0": "vidrio",
+    "1": "concreto",
+    "2": "sombra",
+    "3": "azotea",
+    "4": "blanco",
+    "5": "vidrio-claro"
+  }
+}

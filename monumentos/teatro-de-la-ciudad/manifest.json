@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "teatro-de-la-ciudad",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Teatro de la Ciudad",
+  "center": [
+    -100.30904,
+    25.66897
+  ],
+  "height_m": 22,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "sombra",
+    "2": "estructura",
+    "3": "azotea",
+    "4": "oscuro"
+  }
+}

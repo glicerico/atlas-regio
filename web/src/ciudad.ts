@@ -9,7 +9,7 @@ import { copas, edificios, monumento, U } from './materiales'
 import { luz, type Sol } from './sol'
 import type { Pedido, Tesela } from './trabajador'
 
-export interface Monumento { id: string; nombre: string; centro: [number, number]; altura: number; fuente: string; base: number; paneles: Record<string, string>; vista: { zoom: number; rumbo: number; inclinacion: number } }
+export interface Monumento { id: string; nombre: string; centro: [number, number]; altura: number; estimada?: boolean; fuente: string; base: number; paneles: Record<string, string>; vista: { zoom: number; rumbo: number; inclinacion: number } }
 export interface Area { id: string; nombre: string; ciudad: [number, number, number, number]; sierra: [number, number, number, number]; monumentos: Monumento[]; teselas: [number, number][] }
 
 const MOVIL = matchMedia('(pointer: coarse)').matches
@@ -56,6 +56,8 @@ export class Ciudad implements CustomLayerInterface {
   private arbolCerca = arbol(true)
   private arbolLejos = arbol(false)
   readonly sombra = new Sombra()
+  private modelos = new Map<string, { grupo: T.Object3D; nivel: 0 | 1 }>()
+  private detallados = new Set<string>()
 
   constructor(private area: Area, private datos: string, private alListo: () => void) {
     const [o, s, e, n] = area.ciudad, c = MercatorCoordinate.fromLngLat([(o + e) / 2, (s + n) / 2])
@@ -90,18 +92,25 @@ export class Ciudad implements CustomLayerInterface {
       t.onmessage = ({ data }: MessageEvent<Tesela>) => this.recibir(data)
       this.trabajadores.push(t)
     }
-    for (const m of this.area.monumentos) void this.cargar(m)
+    for (const m of this.area.monumentos) void this.cargar(m, 1)
     mapa.on('move', () => this.pedir())
     this.pedir()
   }
 
-  private async cargar(m: Monumento) {
-    const g = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`monumentos/${m.id}/lod0.glb`)).scene
+  /** Nivel 1: modelo ligero, para verlo de lejos; nivel 0: el detallado, que lo sustituye al acercarse. */
+  private async cargar(m: Monumento, nivel: 0 | 1) {
+    if (nivel === 0) this.detallados.add(m.id)
+    const g = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`monumentos/${m.id}/lod${nivel}.glb`)
+      .catch((e) => { if (nivel === 0) this.detallados.delete(m.id); throw e })).scene
+    if (nivel === 1 && this.modelos.get(m.id)?.nivel === 0) return
     const vidrios: number[] = []
     for (const [k, clase] of Object.entries(m.paneles)) vidrios[+k] = clase === 'vidrio' ? 1 : clase === 'vidrio-claro' ? 0.85 : clase === 'metal' ? 0.12 : 0
     const material = monumento(vidrios)
     g.position.copy(this.local(m.centro, m.base))
     g.traverse((o) => { if (o instanceof T.Mesh) { o.material = material; o.castShadow = o.receiveShadow = true; o.layers.enable(1); o.userData.base = m.base } })
+    const previo = this.modelos.get(m.id)
+    if (previo) { this.escena.remove(previo.grupo); previo.grupo.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); (o.material as T.Material).dispose() } }) }
+    this.modelos.set(m.id, { grupo: g, nivel })
     this.escena.add(g)
     this.ensuciar()
   }
@@ -128,6 +137,7 @@ export class Ciudad implements CustomLayerInterface {
       if (p.cerca) p.cerca.visible = detalle
       if (p.lejos) p.lejos.visible = !detalle
     }
+    for (const m of this.area.monumentos) if (!this.detallados.has(m.id) && this.local(m.centro).distanceTo(this.foco) < (MOVIL ? 1200 : 2400)) void this.cargar(m, 0)
     if (this.foco.distanceTo(this.focoSombra) > SUELO * 0.18) this.ensuciar()
   }
 

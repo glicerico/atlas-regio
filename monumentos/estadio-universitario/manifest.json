@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "estadio-universitario",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Estadio Universitario (El Volcán)",
+  "center": [
+    -100.31199,
+    25.72255
+  ],
+  "height_m": 24,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "sombra",
+    "2": "amarillo",
+    "3": "azul",
+    "4": "pasto",
+    "5": "raya",
+    "6": "metal"
+  }
+}

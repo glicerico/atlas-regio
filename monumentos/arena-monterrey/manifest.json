@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "arena-monterrey",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Arena Monterrey",
+  "center": [
+    -100.28825,
+    25.68087
+  ],
+  "height_m": 36,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "vidrio",
+    "1": "blanco",
+    "2": "azotea",
+    "3": "muro",
+    "4": "junta",
+    "5": "letras"
+  }
+}

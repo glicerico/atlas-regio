@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "torre-rise",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre Rise (en construcción)",
+  "center": [
+    -100.34756,
+    25.6716
+  ],
+  "height_m": 412,
+  "height_source": "https://sintesis.mx/2026/11/03/cemex-ancore-concluyen-colado-torre-rise-monterrey/",
+  "panels": {
+    "0": "vidrio",
+    "1": "vidrio-claro",
+    "2": "concreto",
+    "3": "sombra",
+    "4": "metal",
+    "5": "azotea"
+  }
+}

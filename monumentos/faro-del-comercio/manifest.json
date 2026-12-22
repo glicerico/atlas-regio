@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "faro-del-comercio",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Faro del Comercio",
+  "center": [
+    -100.31019,
+    25.66631
+  ],
+  "height_m": 69.8,
+  "height_source": "https://es.wikipedia.org/wiki/Faro_del_Comercio",
+  "panels": {
+    "0": "concreto",
+    "1": "sombra",
+    "2": "base"
+  }
+}
