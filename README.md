@@ -1,5 +1,7 @@
 # Atlas Regio
 
+**[Abrir el mapa](https://glicerico.github.io/atlas-regio/)**
+
 Monterrey en 3D: edificios, árboles, cerros y sombras a cada hora. Es un prototipo: los edificios en 3D cubren el centro del valle (Valle Oriente, San Pedro y Obispado) y las capas de datos, toda la zona metropolitana.
 
 ## Verlo en tu computadora
@@ -29,6 +31,10 @@ Antes del primer paso, guarda el [extracto de México de Geofabrik](https://down
 Cada capa tiene su enlace: agrega `capa=choques` a la dirección. Las capas se definen en `web/src/capas.ts`.
 
 No hay capa de rutas de camión: la fuente abierta sólo tiene fragmentos. Tampoco de uso de suelo: los planes municipales se publican en PDF.
+
+## Publicarlo
+
+`npm run build` deja el sitio completo en `web/dist`. GitHub Pages lo sirve desde la rama `gh-pages`, que sólo contiene esa carpeta.
 
 ## Qué es dato y qué es dibujo
 

@@ -34,7 +34,7 @@ async function iniciar() {
     maxPitch: 84, minZoom: 9.8, maxZoom: 19, maxBounds: [[area.sierra[0], area.sierra[1]], [area.sierra[2], area.sierra[3]]], hash: 'v',
     canvasContextAttributes: { antialias: true }, attributionControl: false,
   })
-  mapa.addControl(new AttributionControl({ compact: true }), 'bottom-right')
+  mapa.addControl(new AttributionControl({ compact: true, customAttribution: '<a href="https://github.com/glicerico/atlas-regio#fuentes">Código y fuentes</a>' }), 'bottom-right')
   // En pantallas chicas los créditos empiezan plegados; el botón ⓘ los abre.
   if (innerWidth <= 760) mapa.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
   mapa.addControl(new Navegacion(!matchMedia('(pointer: coarse)').matches), 'top-right')
