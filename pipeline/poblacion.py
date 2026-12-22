@@ -106,7 +106,8 @@ def procesar(area):
     # Tabla compacta para colorear cada edificio con el dato de su manzana.
     dentro = shapely.intersects(shapely.box(*area.ciudad_utm), gm)
     idx = np.flatnonzero(dentro)
-    area.guardar("manzanas.json", {k: [None if np.isnan(x) else float(x) for x in v[idx]] for k, v in tablas["manzanas"].items()})
+    for k, v in tablas["manzanas"].items():  # un archivo por indicador: cada capa baja sólo el suyo
+        area.guardar(f"manzana-{k}.json", [None if np.isnan(x) else int(x) if x == int(x) else round(float(x), 1) for x in v[idx]])
     (CACHE / f"manzanas-{area.config['id']}.wkb").write_bytes(shapely.to_wkb(shapely.GeometryCollection(list(gm[idx]))))
     rangos = {k: [round(float(q), 1) for q in np.nanpercentile(v, [5, 25, 50, 75, 95])] for k, v in tablas["manzanas"].items()}
     return {"teselas": n, "ageb": len(ag), "manzanas": len(mz), "en 3D": len(idx), "habitantes": int(np.nansum(pob)),

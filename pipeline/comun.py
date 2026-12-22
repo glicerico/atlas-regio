@@ -63,6 +63,11 @@ class Area:
     def ciudad_utm(self):
         return transform(A_UTM, shapely.segmentize(box(*self.ciudad), 0.005)).bounds
 
+    def bloques(self, lado=4000):
+        """Cuadros UTM que cubren la ciudad: (x0, y0, x1, y1). Así ningún paso carga toda la zona a la memoria."""
+        x0, y0, x1, y1 = (f(v / lado) * lado for f, v in zip((math.floor, math.floor, math.ceil, math.ceil), self.ciudad_utm))
+        return [(x, y, x + lado, y + lado) for y in range(y0, y1, lado) for x in range(x0, x1, lado)]
+
     def guardar(self, nombre, datos):
         (self.salida / nombre).write_text(
             json.dumps(datos, ensure_ascii=False, separators=(",", ":")))

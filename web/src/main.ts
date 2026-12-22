@@ -5,6 +5,7 @@ import './estilo.css'
 import { addProtocol, AttributionControl, Map as Mapa, setWorkerUrl } from 'maplibre-gl'
 import trabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Protocol } from 'pmtiles'
+import { iniciarBuscador } from './buscar'
 import { iniciarCapas } from './capas'
 import { Ciudad, type Area } from './ciudad'
 import { buscarId, nodo } from './dom'
@@ -22,27 +23,6 @@ const VISTAS: Vista[] = [
   { nombre: 'Obispado', centro: [-100.3462, 25.6700], zoom: 15.3, rumbo: 158, inclinacion: 76 },
   { nombre: 'Todo el valle', centro: [-100.3440, 25.6530], zoom: 13.7, rumbo: 170, inclinacion: 74 },
 ]
-
-/** Menú con todos los monumentos: al elegir uno, el mapa vuela a su mejor ángulo. */
-function ponerMonumentos(mapa: Mapa, area: Area, lista: HTMLElement) {
-  const boton = nodo('button', { type: 'button', id: 'abrir-monumentos' }, `Monumentos (${area.monumentos.length})`), menu = nodo('div', { id: 'monumentos', hidden: true })
-  boton.setAttribute('aria-expanded', 'false'); boton.setAttribute('aria-controls', 'monumentos')
-  const abrir = (si: boolean) => { menu.hidden = !si; boton.setAttribute('aria-expanded', String(si)) }
-  boton.onclick = () => { abrir(Boolean(menu.hidden)); if (!menu.hidden) menu.querySelector('button')?.focus() }
-  for (const m of [...area.monumentos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))) {
-    const b = nodo('button', { type: 'button' }, m.nombre)
-    b.append(nodo('small', {}, `${m.estimada ? 'aprox. ' : ''}${m.altura.toLocaleString('es-MX')} m`))
-    b.onclick = () => {
-      abrir(false); boton.focus(); mapa.stop()
-      for (const k of lista.children) k.setAttribute('aria-pressed', 'false')
-      mapa.flyTo({ center: m.centro, zoom: m.vista.zoom, bearing: m.vista.rumbo, pitch: m.vista.inclinacion, duration: 2600 }, { lugar: true })
-    }
-    menu.append(b)
-  }
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { abrir(false); boton.focus() } })
-  addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target as Node) && e.target !== boton) abrir(false) })
-  lista.prepend(boton); document.body.append(menu)
-}
 
 async function iniciar() {
   const area: Area = await fetch(`${datos}/area.json`).then((r) => r.json())
@@ -89,12 +69,13 @@ async function iniciar() {
     b.setAttribute('aria-pressed', String(!conVista && i === 0))
     b.onclick = () => {
       mapa.stop()
+      ciudad.adelantar(w.centro)
       mapa.flyTo({ center: w.centro, zoom: w.zoom, bearing: w.rumbo, pitch: w.inclinacion, duration: 2600 }, { lugar: true })
       for (const k of lista.children) k.setAttribute('aria-pressed', String(k === b))
     }
     lista.append(b)
   })
-  ponerMonumentos(mapa, area, lista)
+  iniciarBuscador(mapa, ciudad, area, datos, lista)
   // Al moverse a otra parte, ningún lugar queda marcado.
   mapa.on('movestart', (e) => { if (!('lugar' in e)) for (const k of lista.children) k.setAttribute('aria-pressed', 'false') })
   if (import.meta.env.DEV) Object.assign(window, { mapa, ciudad })

@@ -59,41 +59,29 @@ def centros(area):
     return np.load(ruta)
 
 
-def _raster_alturas(bounds):
-    """Altura construida en cuadros de 2 m, en UTM."""
-    os.environ["GDAL_DISABLE_READDIR_ON_OPEN"] = "EMPTY_DIR"
-    x0, y0, x1, y1 = bounds
-    ancho, alto = round((x1 - x0) / RES), round((y1 - y0) / RES)
-    salida = np.zeros((alto, ancho), np.float32)
-    m = descargar_json(ALTURAS)
-    trabajos = []
+def _fuentes_alturas():
+    """[(url, oeste, sur, este, norte)] de las imágenes de altura."""
+    m, salen = descargar_json(ALTURAS), []
     for f in (f for t in m["tilesets"] for f in t["sources"]):
         a, d = f["affineTransform"], f["dimensions"]
-        fx0, fy1 = a["translateX"], a["translateY"]
-        fx1, fy0 = fx0 + a["scaleX"] * d["width"], fy1 + a["scaleY"] * d["height"]
+        x0, y1 = a["translateX"], a["translateY"]
+        salen.append(((m["uriPrefix"] + f["uris"][0]).replace("gs://", "/vsicurl/https://storage.googleapis.com/"),
+                      x0, y1 + a["scaleY"] * d["height"], x0 + a["scaleX"] * d["width"], y1))
+    return salen
+
+
+def _raster_alturas(fuentes, x0, y0, x1, y1):
+    """Altura construida de un bloque en cuadros de 2 m, en UTM."""
+    forma = (round((y1 - y0) / RES), round((x1 - x0) / RES))
+    salida = np.zeros(forma, np.float32)
+    for url, fx0, fy0, fx1, fy1 in fuentes:
         if fx0 >= x1 or fx1 <= x0 or fy0 >= y1 or fy1 <= y0:
             continue
-        url = (m["uriPrefix"] + f["uris"][0]).replace("gs://", "/vsicurl/https://storage.googleapis.com/")
-        paso = 256
-        for j in range(0, alto, paso):
-            for i in range(0, ancho, paso):
-                w = (x0 + i * RES, y1 - min(j + paso, alto) * RES, x0 + min(i + paso, ancho) * RES, y1 - j * RES)
-                if w[0] < fx1 and w[2] > fx0 and w[1] < fy1 and w[3] > fy0:
-                    trabajos.append((url, j, i, w))
-
-    def leer(trabajo):
-        url, j, i, w = trabajo
         with rasterio.open(url) as r:
             bandas = {b: k + 1 for k, b in enumerate(r.descriptions)}
-            h, w_ = round((w[3] - w[1]) / RES), round((w[2] - w[0]) / RES)
             a, p = r.read([bandas["building_height"], bandas["building_presence"]],
-                          window=from_bounds(*w, r.transform), out_shape=(2, h, w_), boundless=True, fill_value=0)
-        return j, i, np.where(np.nan_to_num(p) > 0.3, np.nan_to_num(a), 0)
-
-    with ThreadPoolExecutor(12) as t:
-        for j, i, a in t.map(leer, trabajos):
-            v = salida[j:j + a.shape[0], i:i + a.shape[1]]
-            np.maximum(v, a, out=v)
+                          window=from_bounds(x0, y0, x1, y1, r.transform), out_shape=(2, *forma), boundless=True, fill_value=0)
+        np.maximum(salida, np.where(np.nan_to_num(p) > 0.3, np.nan_to_num(a), 0), out=salida)
     return salida, rasterio.transform.from_origin(x0, y1, RES, RES)
 
 
@@ -114,29 +102,35 @@ def _percentiles(geoms, raster, t, p=75):
 
 @functools.cache
 def edificios_utm(area):
-    """[(polígono UTM, altura, origen, nombre, id)]"""
+    """(polígonos UTM, alturas, origen de cada altura)"""
     clave = hashlib.sha256(Path(__file__).read_bytes() + repr(area.ciudad).encode()).hexdigest()[:16]
     guardado = CACHE / f"edificios-{clave}.pickle"
     if guardado.exists():
         return pickle.loads(guardado.read_bytes())
-    filas = _consultar("st_aswkb(geometry), height, num_floors, names.primary, id", area.ciudad).fetchall()
-    partes = []
-    for g, *resto in filas:
-        g = shapely.make_valid(transform(A_UTM, shapely.from_wkb(bytes(g))))
-        partes += [(shapely.simplify(q, 0.25), *resto) for q in getattr(g, "geoms", [g])
-                   if q.geom_type == "Polygon" and q.area > 14]
-    raster, t = _raster_alturas(area.ciudad_utm)
-    medidas = _percentiles([p[0] for p in partes], raster, t)
-    salen = []
-    for (g, alto, pisos, nombre, id_), medida in zip(partes, medidas):
-        if alto:
-            h, origen = alto, "registrada"
-        elif pisos:
-            h, origen = pisos * METROS_POR_PISO, "por pisos"
-        elif not np.isnan(medida):
-            h, origen = max(float(medida), 3.0), "satélite"
-        else:
-            h, origen = 4.5 if g.area < 300 else 7.0, "supuesta"
-        salen.append((g, round(float(h), 1), origen, nombre, id_))
+    t = _consultar("st_aswkb(geometry) g, height, num_floors, id", area.ciudad).fetchnumpy()
+    geoms = shapely.make_valid(transform(A_UTM, shapely.from_wkb(np.array([bytes(g) for g in t["g"]], dtype=object))))
+    geoms, dueno = shapely.get_parts(geoms, return_index=True)
+    ok = (shapely.get_type_id(geoms) == 3) & (shapely.area(geoms) > 14)
+    geoms, dueno = shapely.simplify(geoms[ok], 0.25), dueno[ok]
+    alto, pisos = (np.ma.filled(t[k].astype(float), np.nan)[dueno] for k in ("height", "num_floors"))
+
+    # La altura se mide por bloques; cada edificio pertenece al bloque de su centro.
+    os.environ["GDAL_DISABLE_READDIR_ON_OPEN"] = "EMPTY_DIR"
+    fuentes, medidas = _fuentes_alturas(), np.full(len(geoms), np.nan)
+    c = shapely.centroid(geoms)
+    cx, cy, margen = shapely.get_x(c), shapely.get_y(c), 100
+
+    def medir(b):
+        i = np.flatnonzero((cx >= b[0]) & (cx < b[2]) & (cy >= b[1]) & (cy < b[3]))
+        if len(i):
+            medidas[i] = _percentiles(geoms[i], *_raster_alturas(fuentes, b[0] - margen, b[1] - margen, b[2] + margen, b[3] + margen))
+
+    with ThreadPoolExecutor(12) as p:
+        list(p.map(medir, area.bloques(2000)))
+    alto[alto > 20 * medidas] = np.nan  # errores de captura: una casa registrada con 400 m
+    supuesta = np.where(shapely.area(geoms) < 300, 4.5, 7.0)
+    h = np.select([alto > 0, pisos > 0, ~np.isnan(medidas)], [alto, pisos * METROS_POR_PISO, np.maximum(medidas, 3)], supuesta)
+    origen = np.select([alto > 0, pisos > 0, ~np.isnan(medidas)], [0, 1, 2], 3)  # registrada, por pisos, satélite, supuesta
+    salen = geoms, np.round(h, 1), origen
     guardado.write_bytes(pickle.dumps(salen))
     return salen

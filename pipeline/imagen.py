@@ -81,6 +81,7 @@ def procesar(area):
     monte = np.clip(gris + (b - gris) * 1.22, 0, 255) * np.array([1.0, 1.03, 0.9])
     ciudad = LEJOS + (b - 178) * 0.3
     urbano = urbano * (1 - cerro)
+    monte = monte + (np.array([196, 204, 168]) - monte) * 0.6 * (1 - libre * ladera)  # el campo y los baldíos, más tenues que los cerros
     color = np.clip(monte * (1 - urbano) + ciudad * urbano, 0, 255)
 
     # Donde hay edificios en 3D el suelo lo dibujan las capas vectoriales.
@@ -88,8 +89,9 @@ def procesar(area):
     xs = t.c + (np.arange(nx * 256) + 0.5) * px
     ys = t.f - (np.arange(ny * 256) + 0.5) * px
     rampa = lambda v, a0, a1: np.clip(np.minimum(v - a0, a1 - v) / 260, 0, 1)
-    # En la ciudad sólo queda la imagen donde hay monte; los baldíos se verían borrosos de cerca.
-    dentro = np.outer(rampa(ys, cy0, cy1), rampa(xs, cx0, cx1))[..., None]
+    # En la ciudad sólo queda la imagen donde hay monte (los baldíos se verían borrosos de cerca); en el campo queda completa.
+    poblado = np.clip(gaussian_filter(np.minimum(d, 6).astype(np.float32), 9) / 0.5 - 0.2, 0, 1)
+    dentro = (np.outer(rampa(ys, cy0, cy1), rampa(xs, cx0, cx1)) * np.clip(zoom(poblado, 4, order=1), 0, 1))[..., None]
     alfa = 255 * (1 - dentro * (1 - cerro))
     img = np.concatenate([color, alfa], axis=2).round().astype(np.uint8)
 

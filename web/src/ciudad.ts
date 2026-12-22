@@ -58,6 +58,8 @@ export class Ciudad implements CustomLayerInterface {
   readonly sombra = new Sombra()
   private modelos = new Map<string, { grupo: T.Object3D; nivel: 0 | 1 }>()
   private detallados = new Set<string>()
+  private teselas: { x: number; y: number; cx: number; cz: number }[]
+  private paso = { t: 0, x: 0, z: 0 }
 
   constructor(private area: Area, private datos: string, private alListo: () => void) {
     const [o, s, e, n] = area.ciudad, c = MercatorCoordinate.fromLngLat([(o + e) / 2, (s + n) / 2])
@@ -66,6 +68,8 @@ export class Ciudad implements CustomLayerInterface {
     const k = this.escala
     // Local: +X este, +Y arriba, +Z sur, en metros. Mercator: x este, y sur, z arriba.
     this.aLocal.set(k, 0, 0, c.x, 0, 0, k, c.y, 0, k, 0, 0, 0, 0, 0, 1)
+    const lado = 1 / 2 ** 15
+    this.teselas = area.teselas.map(([x, y]) => ({ x, y, cx: ((x + 0.5) * lado - c.x) / k, cz: ((y + 0.5) * lado - c.y) / k }))
   }
 
   local(p: [number, number], y = 0) {
@@ -94,7 +98,8 @@ export class Ciudad implements CustomLayerInterface {
     }
     for (const m of this.area.monumentos) void this.cargar(m, 1)
     mapa.on('move', () => this.pedir())
-    this.pedir()
+    mapa.on('moveend', () => this.pedir(true))
+    this.pedir(true)
   }
 
   /** Nivel 1: modelo ligero, para verlo de lejos; nivel 0: el detallado, que lo sustituye al acercarse. */
@@ -115,30 +120,52 @@ export class Ciudad implements CustomLayerInterface {
     this.ensuciar()
   }
 
-  private pedir() {
+  /** Pide las teselas a menos de `radio` metros de un punto, de la más cercana a la más lejana. */
+  private traer(x: number, z: number, radio: number) {
+    this.teselas.map((t) => ({ t, d: Math.hypot(t.cx - x, t.cz - z) })).filter((t) => t.d < radio).sort((a, b) => a.d - b.d).forEach(({ t }, i) => {
+      const k = `${t.x}/${t.y}`
+      if (this.piezas.has(k)) return
+      this.piezas.set(k, null)
+      const p: Pedido = { url: new URL(`${this.datos}/ciudad.pmtiles`, document.baseURI).href, x: t.x, y: t.y, origen: this.origen, escala: this.escala }
+      this.trabajadores[i % this.trabajadores.length].postMessage(p)
+    })
+  }
+
+  /** Antes de volar a un lugar lejano, empieza a cargar lo que habrá alrededor. */
+  adelantar(p: [number, number]) { const d = this.local(p); this.destino = d; this.traer(d.x, d.z, RADIO * 0.5) }
+  private destino?: T.Vector3
+
+  /** Libera la memoria de lo que quedó lejos, para poder recorrer toda la ciudad. */
+  private soltar() {
+    for (const [k, p] of this.piezas) {
+      if (!p || Math.hypot(p.x - this.foco.x, p.z - this.foco.z) < RADIO * 1.7 || (this.destino && Math.hypot(p.x - this.destino.x, p.z - this.destino.z) < RADIO)) continue
+      this.escena.remove(p.grupo)
+      p.casas.dispose()
+      for (const i of [p.cerca, p.lejos]) if (i) { i.geometry.dispose(); i.dispose() }
+      this.piezas.delete(k)
+    }
+  }
+
+  private pedir(quieto = false) {
     const c = this.mapa.getCenter(), cerca = this.mapa.getZoom() > 12.4
     if (cerca !== this.deCerca) { this.deCerca = cerca; this.ensuciar() }
     this.foco.copy(this.local([c.lng, c.lat]))
-    const lado = 1 / 2 ** 15
-    const lista = this.area.teselas.map(([x, y]) => ({ x, y, d: Math.hypot(((x + 0.5) * lado - this.origen[0]) / this.escala - this.foco.x, ((y + 0.5) * lado - this.origen[1]) / this.escala - this.foco.z) }))
-      .filter((t) => t.d < RADIO).sort((a, b) => a.d - b.d)
-    lista.forEach(({ x, y }, i) => {
-      const k = `${x}/${y}`
-      if (this.piezas.has(k)) return
-      this.piezas.set(k, null)
-      const p: Pedido = { url: new URL(`${this.datos}/ciudad.pmtiles`, document.baseURI).href, x, y, origen: this.origen, escala: this.escala }
-      this.trabajadores[i % this.trabajadores.length].postMessage(p)
-    })
+    // En un vuelo rápido no se carga lo que sólo se ve pasar.
+    const ahora = performance.now(), v = Math.hypot(this.foco.x - this.paso.x, this.foco.z - this.paso.z) / Math.max(ahora - this.paso.t, 1) * 1000
+    this.paso = { t: ahora, x: this.foco.x, z: this.foco.z }
+    if (quieto && !this.mapa.isMoving()) this.destino = undefined
+    if (cerca && (quieto || v < 2500)) { this.traer(this.foco.x, this.foco.z, RADIO); this.soltar() }
     for (const p of this.piezas.values()) if (p) {
       const d = Math.hypot(p.x - this.foco.x, p.z - this.foco.z)
       p.grupo.visible = this.deCerca && d < RADIO * 1.25
       const detalle = d < (MOVIL ? 700 : 1300)
       p.casas.setDrawRange(0, detalle ? Infinity : p.lejosIdx)
       if (p.cerca) p.cerca.visible = detalle
-      if (p.lejos) p.lejos.visible = !detalle
+      if (p.lejos) p.lejos.visible = !detalle && d < (MOVIL ? 1700 : 3300) // más allá miden menos de un pixel
     }
     for (const m of this.area.monumentos) if (!this.detallados.has(m.id) && this.local(m.centro).distanceTo(this.foco) < (MOVIL ? 1200 : 2400)) void this.cargar(m, 0)
     if (this.foco.distanceTo(this.focoSombra) > SUELO * 0.18) this.ensuciar()
+    if ([...this.piezas.values()].every(Boolean)) this.alListo()
   }
 
   private recibir(t: Tesela) {
@@ -155,7 +182,8 @@ export class Ciudad implements CustomLayerInterface {
     const grupo = new T.Group(), casas = new T.Mesh(g, edificios)
     casas.castShadow = casas.receiveShadow = true
     grupo.add(casas)
-    const c = g.boundingSphere?.center ?? new T.Vector3(), pieza: Pieza = { grupo, casas: g, lejosIdx: t.lejos, x: c.x, z: c.z }, n = t.arboles.length / 5
+    // El centro es el de la tesela: hay teselas sólo con árboles, sin edificios de donde sacarlo.
+    const c = this.teselas.find((q) => `${q.x}/${q.y}` === t.clave)!, pieza: Pieza = { grupo, casas: g, lejosIdx: t.lejos, x: c.cx, z: c.cz }, n = t.arboles.length / 5
     if (n) {
       const m = new T.Matrix4(), q = new T.Quaternion(), arriba = new T.Vector3(0, 1, 0), v = new T.Vector3(), s = new T.Vector3(), color = new T.Color()
       const base = new T.InstancedBufferAttribute(new Float32Array(n), 1)
@@ -173,7 +201,6 @@ export class Ciudad implements CustomLayerInterface {
     this.escena.add(grupo)
     this.pedir()
     this.ensuciar()
-    if ([...this.piezas.values()].every(Boolean)) this.alListo()
   }
 
   /** Pinta los edificios: con el color de su manzana, por altura, en tono neutro o al natural (null). */

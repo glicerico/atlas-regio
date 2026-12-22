@@ -15,12 +15,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #vistas button { border: 0; background: none; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 550; white-space: nowrap; }
 #vistas button:hover { background: rgba(28, 43, 69, .08); }
 #vistas button[aria-pressed=true] { background: var(--tinta); color: #fff; }
-#abrir-monumentos { background: rgba(28, 43, 69, .08) !important; }
-#abrir-monumentos[aria-expanded=true] { background: var(--acento) !important; color: #fff; }
-#monumentos { position: fixed; z-index: 3; left: 20px; bottom: 82px; width: 372px; max-height: min(60vh, 520px); overflow-y: auto; background: #fffdf9; border-radius: 12px; box-shadow: 0 6px 24px rgba(28, 43, 69, .28); padding: 6px; }
-#monumentos button { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; width: 100%; border: 0; background: none; border-radius: 8px; padding: 9px 11px; font-size: 14px; font-weight: 550; text-align: left; line-height: 1.25; }
-#monumentos button:hover { background: rgba(28, 43, 69, .08); }
-#monumentos small { font-size: 12.5px; font-weight: 450; color: #56637a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#abrir-buscar { display: flex; align-items: center; gap: 7px; background: rgba(28, 43, 69, .08) !important; }
+#abrir-buscar[aria-expanded=true] { background: var(--acento) !important; color: #fff; }
+#buscar { position: fixed; z-index: 3; left: 20px; bottom: 82px; width: 372px; max-height: min(62vh, 540px); display: flex; flex-direction: column; background: #fffdf9; border-radius: 12px; box-shadow: 0 6px 24px rgba(28, 43, 69, .28); padding: 6px; }
+#buscar button { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; width: 100%; border: 0; background: none; border-radius: 8px; padding: 9px 11px; font-size: 14px; font-weight: 550; text-align: left; line-height: 1.25; }
+#buscar button:hover { background: rgba(28, 43, 69, .08); }
+#buscar small { font-size: 12.5px; font-weight: 450; color: #56637a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#buscar[hidden] { display: none; }
+#buscar input { font: inherit; font-size: 16px; color: inherit; width: 100%; padding: 11px 12px; border: 1px solid var(--linea); border-radius: 8px; background: #fff; }
+#buscar p { margin: 9px 11px 5px; font-size: 12.5px; color: #56637a; }
+.filas { overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+#buscar small { flex: none; max-width: 52%; text-align: right; white-space: normal; }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 
 #sol { right: 20px; display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 16px; font-size: 14px; font-weight: 550; }
@@ -48,7 +53,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cerrar { float: right; margin: -6px -8px 0 0; width: 34px; height: 34px; border: 0; background: none; border-radius: 8px; font-size: 22px; line-height: 1; }
 .cerrar:hover { background: rgba(28, 43, 69, .08); }
 .maplibregl-popup { font-family: inherit; font-size: 13.5px; color: var(--tinta); z-index: 2; }
-.maplibregl-popup-content { border-radius: 10px; padding: 12px 34px 12px 14px; }
+.maplibregl-popup-content { border-radius: 10px; padding: 12px 40px 12px 14px; }
 .maplibregl-popup-content p { margin: 4px 0 0; line-height: 1.4; }
 .maplibregl-popup-close-button { width: 30px; height: 30px; font-size: 18px; }
 
@@ -75,7 +80,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   header svg { width: 48px; height: 24px; }
   #vistas { left: 10px; right: 10px; bottom: 12px; max-width: none; }
   #sol { left: 10px; right: 10px; bottom: 74px; }
-  #monumentos { left: 10px; right: 10px; bottom: 74px; width: auto; max-height: 58vh; }
+  #buscar { left: 10px; right: 10px; bottom: 74px; width: auto; max-height: 58vh; max-height: 58dvh; }
   #reloj { flex: 1; width: auto; }
   .maplibregl-ctrl-bottom-right { bottom: 128px; right: 2px; }
 }

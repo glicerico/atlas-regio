@@ -7,7 +7,7 @@ import { PMTiles } from 'pmtiles'
 
 export interface Pedido { url: string; x: number; y: number; origen: [number, number]; escala: number }
 export interface Tesela {
-  clave: string; pos: Float32Array; nor: Int8Array; col: Uint8Array; muro: Float32Array; datos: Uint8Array; manzana: Uint16Array; idx: Uint32Array; lejos: number // índices sin los detalles de azotea
+  clave: string; pos: Float32Array; nor: Int8Array; col: Uint8Array; muro: Float32Array; datos: Uint8Array; manzana: Float32Array; idx: Uint32Array; lejos: number // índices sin los detalles de azotea
   arboles: Float32Array // x, y, z, altura, azar
 }
 const Z = 15, LADO = 1 / 2 ** Z
@@ -118,6 +118,6 @@ self.onmessage = async ({ data }: MessageEvent<Pedido>) => {
     arboles.set([X(p.x, f.extent), z / 10, Y(p.y, f.extent), h / 10, azar(p.x, p.y)], i * 5)
   }
   const t: Tesela = { clave, pos: new Float32Array(pos), nor: new Int8Array(nor), col: new Uint8Array(col), muro: new Float32Array(muro),
-    datos: new Uint8Array(datos), manzana: new Uint16Array(manzanas), idx: new Uint32Array(principal.concat(detalle)), lejos: principal.length, arboles }
+    datos: new Uint8Array(datos), manzana: new Float32Array(manzanas), idx: new Uint32Array(principal.concat(detalle)), lejos: principal.length, arboles }
   ;(self as unknown as Worker).postMessage(t, [t.pos.buffer, t.nor.buffer, t.col.buffer, t.muro.buffer, t.datos.buffer, t.manzana.buffer, t.idx.buffer, t.arboles.buffer])
 }

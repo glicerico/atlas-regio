@@ -54,7 +54,7 @@ export const LENTES: { nombre: string; capas: Capa[] }[] = [
         { id: 'c-servicios-n', type: 'symbol', source: 'servicios', 'source-layer': 'servicios', minzoom: 15.2, layout: { ...letra, 'text-field': ['get', 'nombre'], 'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 11, 'symbol-sort-key': ['-', ['get', 'p']] }, paint: halo }] },
   ] },
   { nombre: 'Edificios y vivienda', capas: [
-    { id: 'altura', nombre: 'Altura de edificios', cortes: [6, 12, 25, 60], rampa: MORADO, unidad: 'm', nota: 'Estimada con imágenes de satélite. Sólo en la zona con edificios en 3D.', fuente: 'Google Open Buildings y Overture' },
+    { id: 'altura', nombre: 'Altura de edificios', cortes: [6, 12, 25, 60], rampa: MORADO, unidad: 'm', nota: 'Estimada con imágenes de satélite.', fuente: 'Google Open Buildings y Overture' },
     porcentaje('deshabitadas', 'Viviendas deshabitadas', [5, 10, 20, 35], OCRE, 'Parte de las viviendas particulares que no tenía habitantes.'),
     { id: 'ocupantes', nombre: 'Personas por vivienda', cortes: [2.5, 3, 3.5, 4], rampa: OCRE, unidad: 'personas', nota: 'Promedio en las viviendas habitadas.', fuente: CENSO },
     porcentaje('internet', 'Viviendas con internet', [50, 65, 80, 90], OCRE, 'Parte de las viviendas habitadas.'),
@@ -113,7 +113,8 @@ const rangos = (c: Capa): Fila[] => c.rampa!.map((r, i) => {
 export function iniciarCapas(mapa: Mapa, ciudad: Ciudad, datos: string) {
   const barra = buscarId('lentes'), tarjeta = buscarId('tarjeta'), url = (a: string) => `pmtiles://${datos}/${a}.pmtiles`
   const globo = new Popup({ closeButton: true, maxWidth: '270px', offset: 8 })
-  let activa: Capa | undefined, puestas: string[] = [], tabla: Promise<Record<string, (number | null)[]>> | undefined, lineas = false
+  let activa: Capa | undefined, puestas: string[] = [], lineas = false
+  const tablas: Record<string, Promise<(number | null)[]>> = {} // el valor de cada manzana, por capa
 
   const fuentes: Record<string, SourceSpecification> = {
     ageb: { type: 'vector', url: url('ageb') }, manzanas: { type: 'vector', url: url('manzanas') }, movilidad: { type: 'vector', url: url('movilidad') },
@@ -153,8 +154,8 @@ export function iniciarCapas(mapa: Mapa, ciudad: Ciudad, datos: string) {
     ciudad.sombra.refrescar()
     if (c.id === 'altura') ciudad.pintar({ rampa: c.rampa!, cortes: c.cortes! })
     else if (c.rampa) {
-      const v = (await (tabla ??= fetch(`${datos}/manzanas.json`).then((r) => r.json())))[c.id]
-      if (activa === c) ciudad.pintar({ manzanas: v.map((x: number | null) => (x === null ? null : escalon(c, x))) })
+      const v = await (tablas[c.id] ??= fetch(`${datos}/manzana-${c.id}.json`).then((r) => r.json()))
+      if (activa === c) ciudad.pintar({ manzanas: v.map((x) => (x === null ? null : escalon(c, x))) })
     } else ciudad.pintar('neutro')
     if (c.id === 'metro' && !lineas) {
       lineas = true
