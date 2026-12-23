@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "palacio-federal",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Antiguo Palacio Federal (LABNL)",
+  "center": [
+    -100.309107,
+    25.673714
+  ],
+  "height_m": 49.5,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "aplanado-claro",
+    "2": "granito",
+    "3": "ventana",
+    "4": "madera",
+    "5": "azotea",
+    "6": "sombra",
+    "7": "talavera"
+  }
+}

@@ -21,12 +21,13 @@
   "height_m": 46,
   "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
   "panels": {
-    "0": "muro",
+    "0": "aplanado",
     "1": "cantera",
-    "2": "cupula",
+    "2": "blanco",
     "3": "sombra",
-    "4": "caratula",
-    "5": "azotea",
-    "6": "oro"
+    "4": "azotea",
+    "5": "metal",
+    "6": "madera",
+    "7": "vitral"
   }
 }

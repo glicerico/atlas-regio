@@ -18,14 +18,16 @@
     -100.32633,
     25.66973
   ],
-  "height_m": 30,
-  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "height_m": 46,
+  "height_source": "https://www.archdaily.com/992548/architecture-classics-la-purisima-church-in-monterrey-enrique-de-la-mora-y-palomar",
   "panels": {
     "0": "concreto",
-    "1": "piedra",
-    "2": "sombra",
-    "3": "vitral",
-    "4": "bronce",
-    "5": "clara"
+    "1": "concreto-claro",
+    "2": "piedra",
+    "3": "sombra",
+    "4": "vitral",
+    "5": "metal",
+    "6": "vidrio",
+    "7": "concreto-gris"
   }
 }

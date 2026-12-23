@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "teatro-universitario-mederos",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Teatro Universitario de la UANL",
+  "center": [
+    -100.28095,
+    25.61398
+  ],
+  "height_m": 24,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "concreto-claro",
+    "2": "aplanado",
+    "3": "azotea",
+    "4": "sombra",
+    "5": "ventana",
+    "6": "metal"
+  }
+}

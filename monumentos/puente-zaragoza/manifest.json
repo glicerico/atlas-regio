@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "puente-zaragoza",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Puente Multimodal Zaragoza",
+  "center": [
+    -100.3113,
+    25.66278
+  ],
+  "height_m": 12,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "concreto-verde",
+    "2": "concreto-rojo",
+    "3": "acero-gris",
+    "4": "blanco-lona",
+    "5": "acero-rojo",
+    "6": "aplanado-planta",
+    "7": "sombra"
+  }
+}

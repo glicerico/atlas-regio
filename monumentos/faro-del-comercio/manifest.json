@@ -23,6 +23,8 @@
   "panels": {
     "0": "concreto",
     "1": "sombra",
-    "2": "base"
+    "2": "metal",
+    "3": "piedra",
+    "4": "oscuro"
   }
 }

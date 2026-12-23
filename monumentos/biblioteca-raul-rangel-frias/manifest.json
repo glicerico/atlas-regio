@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "biblioteca-raul-rangel-frias",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Biblioteca Universitaria Raúl Rangel Frías",
+  "center": [
+    -100.31276,
+    25.71618
+  ],
+  "height_m": 38,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "ladrillo",
+    "1": "concreto",
+    "2": "concreto-claro",
+    "3": "oxido",
+    "4": "metal-amarillo",
+    "5": "vidrio",
+    "6": "sombra",
+    "7": "azotea"
+  }
+}

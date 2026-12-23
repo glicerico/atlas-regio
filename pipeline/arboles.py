@@ -4,11 +4,14 @@ import hashlib
 import math
 import multiprocessing
 import os
+import time
 from pathlib import Path
 
 import numpy as np
 import rasterio
+import rasterio.errors
 import shapely
+from rasterio._err import CPLE_BaseError
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
@@ -36,10 +39,17 @@ def _copas(x0, y0, x1, y1):
     a = np.zeros((y1 - y0, x1 - x0), np.float32)
     lon, lat = DE_UTM([x0, x0, x1, x1], [y0, y1, y0, y1])
     for c in {_cuadrante(x, y) for x, y in zip(lon, lat)}:
-        with rasterio.open("/vsicurl/" + COPAS.format(c)) as r:
-            parte = np.zeros_like(a)
-            reproject(rasterio.band(r, 1), parte, dst_transform=t, dst_crs="EPSG:32614", resampling=Resampling.bilinear)
-            np.maximum(a, parte, out=a)
+        for intento in range(5):  # son miles de lecturas por red y alguna llega a fallar
+            try:
+                with rasterio.open("/vsicurl/" + COPAS.format(c)) as r:
+                    parte = np.zeros_like(a)
+                    reproject(rasterio.band(r, 1), parte, dst_transform=t, dst_crs="EPSG:32614", resampling=Resampling.bilinear)
+                break
+            except (rasterio.errors.RasterioError, CPLE_BaseError):
+                if intento == 4:
+                    raise
+                time.sleep(3 * 2**intento)
+        np.maximum(a, parte, out=a)
     return a, t
 
 
@@ -66,7 +76,7 @@ def arboles_utm(area, edificios):
     """Matriz (x, y, altura): la punta de cada copa, sin las que caen sobre un techo.
 
     Sólo cerca de la ciudad: el monte de la sierra ya lo muestra la imagen de satélite."""
-    os.environ["GDAL_DISABLE_READDIR_ON_OPEN"] = "EMPTY_DIR"
+    os.environ |= {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "5", "GDAL_HTTP_RETRY_DELAY": "2"}
     guardado = CACHE / f"arboles-{hashlib.sha256(Path(__file__).read_bytes() + repr((area.ciudad, len(edificios))).encode()).hexdigest()[:16]}.npy"
     if guardado.exists():
         return np.load(guardado)

@@ -25,7 +25,9 @@
     "1": "blanco",
     "2": "azotea",
     "3": "muro",
-    "4": "junta",
-    "5": "letras"
+    "4": "lamina",
+    "5": "luz",
+    "6": "sombra",
+    "7": "acero"
   }
 }

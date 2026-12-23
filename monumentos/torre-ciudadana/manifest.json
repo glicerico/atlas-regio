@@ -21,10 +21,12 @@
   "height_m": 180,
   "height_source": "https://www.skyscrapercenter.com/city/monterrey/buildings",
   "panels": {
-    "0": "cantera",
+    "0": "concreto-claro",
     "1": "vidrio",
-    "2": "losa",
+    "2": "blanco",
     "3": "azotea",
-    "4": "junta"
+    "4": "sombra",
+    "5": "vidrio-claro",
+    "6": "metal"
   }
 }

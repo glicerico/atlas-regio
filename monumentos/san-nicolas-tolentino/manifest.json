@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "san-nicolas-tolentino",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Parroquia de San Nicolás Tolentino",
+  "center": [
+    -100.28969,
+    25.75638
+  ],
+  "height_m": 17.3,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "blanco",
+    "1": "aplanado-ocre",
+    "2": "madera",
+    "3": "metal",
+    "4": "sombra",
+    "5": "azotea",
+    "6": "aplanado-casa",
+    "7": "oxido"
+  }
+}

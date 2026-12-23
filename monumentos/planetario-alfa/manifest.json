@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "planetario-alfa",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Planetario Alfa",
+  "center": [
+    -100.3579,
+    25.637
+  ],
+  "height_m": 34,
+  "height_source": "https://www.milenio.com/politica/comunidad/planetario-alfa-museo-ubicado-san-pedro-nl",
+  "panels": {
+    "0": "lamina",
+    "1": "azotea",
+    "2": "concreto-claro",
+    "3": "piedra",
+    "4": "sombra",
+    "5": "vidrio-claro",
+    "6": "concreto"
+  }
+}

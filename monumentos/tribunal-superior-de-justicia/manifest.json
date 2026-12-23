@@ -22,9 +22,12 @@
   "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
   "panels": {
     "0": "concreto",
-    "1": "vidrio",
-    "2": "sombra",
-    "3": "azotea",
-    "4": "junta"
+    "1": "concreto-claro",
+    "2": "vidrio",
+    "3": "vidrio-claro",
+    "4": "sombra",
+    "5": "oxido",
+    "6": "azotea",
+    "7": "metal"
   }
 }

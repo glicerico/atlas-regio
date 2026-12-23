@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "torre-411",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre 411",
+  "center": [
+    -100.3231,
+    25.66638
+  ],
+  "height_m": 107.3,
+  "height_source": "https://www.skyscrapercenter.com/building/torre-411/42191",
+  "panels": {
+    "0": "concreto",
+    "1": "vidrio",
+    "2": "vidrio-claro",
+    "3": "sombra",
+    "4": "azotea",
+    "5": "lamina",
+    "6": "metal"
+  }
+}

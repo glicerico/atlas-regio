@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "torre-helicon",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre Helicón",
+  "center": [
+    -100.32445,
+    25.6446
+  ],
+  "height_m": 156.2,
+  "height_source": "https://www.skyscrapercenter.com/building/helicon/11384",
+  "panels": {
+    "0": "vidrio",
+    "1": "oscuro",
+    "2": "vidrio-claro",
+    "3": "vidrio-claro2",
+    "4": "luz",
+    "5": "concreto",
+    "6": "blanco",
+    "7": "azotea"
+  }
+}

@@ -22,9 +22,11 @@
   "height_source": "https://www.skyscrapercenter.com/city/san-pedro-garza-garcia/buildings",
   "panels": {
     "0": "vidrio",
-    "1": "concreto",
+    "1": "concreto-claro",
     "2": "metal",
     "3": "azotea",
-    "4": "sombra"
+    "4": "sombra",
+    "5": "vidrio-claro",
+    "6": "luz"
   }
 }

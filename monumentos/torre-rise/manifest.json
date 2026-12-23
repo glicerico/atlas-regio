@@ -22,10 +22,10 @@
   "height_source": "https://sintesis.mx/2026/11/03/cemex-ancore-concluyen-colado-torre-rise-monterrey/",
   "panels": {
     "0": "vidrio",
-    "1": "vidrio-claro",
     "2": "concreto",
     "3": "sombra",
     "4": "metal",
-    "5": "azotea"
+    "6": "lamina",
+    "7": "oscuro"
   }
 }

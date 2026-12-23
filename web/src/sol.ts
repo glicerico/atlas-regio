@@ -29,7 +29,7 @@ export const css = (c: RGB) => `rgb(${c.map((v) => Math.round(Math.max(0, Math.m
 /** Paleta por altura del sol. `luz` y `ambiente` son intensidades. */
 interface Paso { a: number; sol: RGB; cielo: RGB; horizonte: RGB; bruma: RGB; suelo: RGB; luz: number; ambiente: number; noche: number; sombra: number }
 const PASOS: Paso[] = [
-  { a: -12, sol: hex('#5d6fa8'), cielo: hex('#0d1530'), horizonte: hex('#27305a'), bruma: hex('#1c2547'), suelo: hex('#20284a'), luz: 0.6, ambiente: 2.6, noche: 1, sombra: 0.1 },
+  { a: -12, sol: hex('#5d6fa8'), cielo: hex('#0d1530'), horizonte: hex('#27305a'), bruma: hex('#1c2547'), suelo: hex('#20284a'), luz: 0.6, ambiente: 4.6, noche: 1, sombra: 0.1 },
   { a: -4, sol: hex('#b98fb0'), cielo: hex('#27376e'), horizonte: hex('#c98a86'), bruma: hex('#6d6590'), suelo: hex('#3f416b'), luz: 0.8, ambiente: 2.4, noche: 0.85, sombra: 0.2 },
   { a: 1, sol: hex('#ff9a5c'), cielo: hex('#5673ad'), horizonte: hex('#ffbd88'), bruma: hex('#d3a59b'), suelo: hex('#8f8398'), luz: 2.6, ambiente: 2, noche: 0.35, sombra: 0.7 },
   { a: 9, sol: hex('#ffc188'), cielo: hex('#6f9fd0'), horizonte: hex('#ffe0ba'), bruma: hex('#ead2bd'), suelo: hex('#cdbfb1'), luz: 4.4, ambiente: 2.5, noche: 0, sombra: 1 },
@@ -38,7 +38,8 @@ const PASOS: Paso[] = [
 ]
 export type Luz = Omit<Paso, 'a'>
 export function luz(altura: number): Luz {
-  const i = Math.max(1, PASOS.findIndex((p) => p.a >= altura)), [p, q] = [PASOS[i - 1], PASOS[i] ?? PASOS[PASOS.length - 1]]
+  // Fuera de la tabla se queda en el extremo: noche cerrada abajo de -12°, mediodía arriba de 80°.
+  const j = PASOS.findIndex((p) => p.a >= altura), i = j < 0 ? PASOS.length - 1 : Math.max(1, j), [p, q] = [PASOS[i - 1], PASOS[i]]
   const k = Math.max(0, Math.min(1, (altura - p.a) / (q.a - p.a)))
   const m = (a: any, b: any): any => (Array.isArray(a) ? a.map((v, j) => v + (b[j] - v) * k) : a + (b - a) * k)
   return Object.fromEntries(Object.keys(p).filter((c) => c !== 'a').map((c) => [c, m((p as any)[c], (q as any)[c])])) as unknown as Luz

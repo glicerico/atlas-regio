@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "estacion-del-golfo",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Antigua Estación del Golfo (Casa de la Cultura de Nuevo León)",
+  "center": [
+    -100.30969,
+    25.68505
+  ],
+  "height_m": 25.8,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "ladrillo",
+    "1": "piedra",
+    "2": "piedra-oscura",
+    "3": "teja",
+    "4": "madera",
+    "5": "ventana",
+    "6": "sombra",
+    "7": "metal"
+  }
+}

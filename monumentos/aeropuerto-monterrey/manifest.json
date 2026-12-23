@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "aeropuerto-monterrey",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Aeropuerto Internacional de Monterrey (Terminal A)",
+  "center": [
+    -100.114941,
+    25.776623
+  ],
+  "height_m": 14.2,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "metal-naranja",
+    "1": "lamina",
+    "2": "acero",
+    "3": "vidrio",
+    "4": "azotea",
+    "5": "muro",
+    "6": "blanco",
+    "7": "oscuro"
+  }
+}

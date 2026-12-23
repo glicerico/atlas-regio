@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "medalla-milagrosa",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Parroquia de la Inmaculada Medalla Milagrosa",
+  "center": [
+    -100.333984,
+    25.683048
+  ],
+  "height_m": 34,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "ladrillo",
+    "1": "blanco",
+    "2": "ventana",
+    "3": "sombra",
+    "4": "metal-dorado",
+    "5": "teja",
+    "6": "aplanado",
+    "7": "azotea"
+  }
+}

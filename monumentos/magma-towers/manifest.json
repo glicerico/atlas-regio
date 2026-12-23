@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "magma-towers",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Magma Towers",
+  "center": [
+    -100.32468,
+    25.64828
+  ],
+  "height_m": 104.9,
+  "height_source": "https://www.skyscrapercenter.com/building/magma-west-tower/17048",
+  "panels": {
+    "0": "piedra",
+    "1": "piedra2",
+    "2": "ventana",
+    "3": "sombra",
+    "4": "vidrio",
+    "5": "vidrio-claro",
+    "6": "madera",
+    "7": "azotea"
+  }
+}

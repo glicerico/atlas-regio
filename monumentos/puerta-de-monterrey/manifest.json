@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "puerta-de-monterrey",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "La Puerta de Monterrey",
+  "center": [
+    -100.48811,
+    25.68478
+  ],
+  "height_m": 20,
+  "height_source": "https://es.wikipedia.org/wiki/Anexo:Esculturas_de_Enrique_Carbajal",
+  "panels": {
+    "0": "acero-rojo",
+    "1": "concreto",
+    "2": "ladrillo",
+    "3": "sombra"
+  }
+}

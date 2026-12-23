@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "torre-comercial-america",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre Comercial América",
+  "center": [
+    -100.33292,
+    25.64865
+  ],
+  "height_m": 128,
+  "height_source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Monterrey",
+  "panels": {
+    "0": "vidrio",
+    "1": "vidrio2",
+    "2": "piedra",
+    "3": "piedra2",
+    "4": "lamina",
+    "5": "azotea"
+  }
+}

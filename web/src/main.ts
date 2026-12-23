@@ -10,7 +10,10 @@ import { iniciarCapas } from './capas'
 import { Ciudad, type Area } from './ciudad'
 import { buscarId, nodo } from './dom'
 import { estilo } from './estilo-mapa'
+import { Ficha } from './ficha'
 import { Navegacion } from './navegar'
+import { iniciarPaseo } from './paseo'
+import { iniciarRecorrido } from './recorrido'
 import { css, horaDeAltura, luz, posicion } from './sol'
 
 const datos = 'datos/monterrey'
@@ -23,6 +26,8 @@ const VISTAS: Vista[] = [
   { nombre: 'Obispado', centro: [-100.3462, 25.6700], zoom: 15.3, rumbo: 158, inclinacion: 76 },
   { nombre: 'Todo el valle', centro: [-100.3440, 25.6530], zoom: 13.7, rumbo: 170, inclinacion: 74 },
 ]
+// Equinoccios y solsticios: mes (desde 0) y día.
+const FECHAS: Record<string, [number, number]> = { marzo: [2, 20], junio: [5, 21], septiembre: [8, 21], diciembre: [11, 21] }
 
 async function iniciar() {
   const area: Area = await fetch(`${datos}/area.json`).then((r) => r.json())
@@ -38,13 +43,14 @@ async function iniciar() {
   })
   mapa.addControl(new AttributionControl({ compact: true, customAttribution: '<a href="https://github.com/glicerico/atlas-regio#fuentes">Código y fuentes</a>' }), 'bottom-right')
   // En pantallas chicas los créditos empiezan plegados; el botón ⓘ los abre.
-  if (innerWidth <= 760) mapa.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
+  if (innerWidth <= 760 || innerHeight <= 500) mapa.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
   mapa.addControl(new Navegacion(!matchMedia('(pointer: coarse)').matches), 'top-right')
-  const ciudad = new Ciudad(area, datos, () => { document.documentElement.dataset.listo = '1' })
+  const ciudad = new Ciudad(area, datos, () => { document.documentElement.dataset.listo = '1' }), ficha = new Ficha(mapa, ciudad)
 
-  const reloj = buscarId<HTMLInputElement>('reloj'), hoy = new Date()
+  const reloj = buscarId<HTMLInputElement>('reloj'), fecha = buscarId<HTMLSelectElement>('fecha'), hoy = new Date()
+  const dia = () => fecha.value in FECHAS ? new Date(hoy.getFullYear(), ...FECHAS[fecha.value]) : hoy
   const alumbrar = () => {
-    const h = Number(reloj.value), p = posicion(hoy, h), l = luz(p.altura)
+    const h = Number(reloj.value), p = posicion(dia(), h), l = luz(p.altura)
     buscarId('hora').textContent = `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`
     ciudad.ponerSol(p)
     mapa.setSky({ 'sky-color': css(l.cielo), 'horizon-color': css(l.horizonte), 'fog-color': css(l.bruma), 'sky-horizon-blend': 0.85, 'horizon-fog-blend': 0.55, 'fog-ground-blend': 0.32 })
@@ -52,15 +58,30 @@ async function iniciar() {
     mapa.setPaintProperty('laderas', 'hillshade-exaggeration', p.altura < -2 ? 0.25 : 0.62)
     document.documentElement.dataset.noche = l.noche > 0.6 ? '1' : ''
   }
+  // El enlace guarda fecha y hora sólo si la persona las cambia (`change`), no si las mueve el programa (`input`).
+  let espera = 0
+  const guardar = () => {
+    clearTimeout(espera)
+    espera = window.setTimeout(() => {
+      const u = new URLSearchParams(location.hash.slice(1))
+      u.set('hora', reloj.value)
+      fecha.value in FECHAS ? u.set('fecha', fecha.value) : u.delete('fecha')
+      history.replaceState(null, '', '#' + u.toString().replaceAll('%2F', '/'))
+    }, 300)
+  }
   mapa.on('style.load', () => {
     mapa.setTerrain({ source: 'terreno', exaggeration: 1 })
     mapa.addLayer(ciudad, 'nombres-calles')
     mapa.addLayer(ciudad.sombra, 'ciudad')
     // Media tarde: el sol a 17° da sombras largas sin apagar los colores.
-    reloj.value = String(Math.round(horaDeAltura(hoy, 17) * 4) / 4)
-    reloj.oninput = alumbrar
+    const u = new URLSearchParams(location.hash.slice(1)), f = u.get('fecha') ?? '', t = u.get('hora') ?? '', h = Number(t)
+    fecha.value = Object.hasOwn(FECHAS, f) ? f : 'hoy'
+    reloj.value = String(t && h >= Number(reloj.min) && h <= Number(reloj.max) ? h : Math.round(horaDeAltura(dia(), 17) * 4) / 4)
+    reloj.oninput = fecha.oninput = alumbrar
+    reloj.onchange = fecha.onchange = guardar
     alumbrar()
-    iniciarCapas(mapa, ciudad, datos)
+    iniciarCapas(mapa, ciudad, datos, (e) => ficha.hay(e))
+    ficha.escuchar()
   })
 
   const lista = buscarId('vistas')
@@ -75,7 +96,9 @@ async function iniciar() {
     }
     lista.append(b)
   })
-  iniciarBuscador(mapa, ciudad, area, datos, lista)
+  iniciarBuscador(mapa, ciudad, area, datos, lista, (m) => ficha.mostrar(m))
+  iniciarPaseo(mapa, ciudad, datos, lista)
+  iniciarRecorrido(mapa, ciudad, lista, dia)
   // Al moverse a otra parte, ningún lugar queda marcado.
   mapa.on('movestart', (e) => { if (!('lugar' in e)) for (const k of lista.children) k.setAttribute('aria-pressed', 'false') })
   if (import.meta.env.DEV) Object.assign(window, { mapa, ciudad })

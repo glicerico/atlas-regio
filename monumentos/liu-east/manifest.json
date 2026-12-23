@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "liu-east",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "LIU East",
+  "center": [
+    -100.32204,
+    25.6428
+  ],
+  "height_m": 172,
+  "height_source": "https://www.skyscrapercenter.com/building/liu-east/13058",
+  "panels": {
+    "0": "vidrio",
+    "1": "vidrio2",
+    "2": "vidrio-claro",
+    "3": "blanco",
+    "4": "sombra",
+    "5": "metal",
+    "6": "azotea"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "hospital-zambrano-hellion",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Hospital Zambrano Hellion",
+  "center": [
+    -100.33387,
+    25.64695
+  ],
+  "height_m": 88,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "muro-crema",
+    "1": "aplanado",
+    "2": "piedra-cafe",
+    "3": "vidrio",
+    "4": "vidrio-azul",
+    "5": "ventana",
+    "6": "metal-rosa",
+    "7": "azotea"
+  }
+}

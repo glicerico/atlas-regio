@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Atlas Regio · Monterrey en 3D</title>
-  <meta name="description" content="Mapa abierto en 3D de Monterrey: más de un millón de edificios, 27 monumentos, cerros, sombras a cada hora y 20 capas de datos.">
+  <meta name="description" content="Mapa abierto en 3D de Monterrey: más de un millón de edificios, 84 monumentos, cerros, senderos, sombras a cada hora y 24 capas de datos.">
   <link rel="icon" href="marca.svg">
   <link rel="canonical" href="https://atlas-monterrey.com/">
   <meta property="og:type" content="website">
@@ -30,8 +30,15 @@
   <section id="tarjeta" aria-label="Capa activa" hidden></section>
   <nav id="vistas" aria-label="Lugares"></nav>
   <form id="sol" onsubmit="return false">
+    <select id="fecha" aria-label="Fecha" autocomplete="off">
+      <option value="hoy">Hoy</option>
+      <option value="marzo">Marzo</option>
+      <option value="junio">Junio</option>
+      <option value="septiembre">Septiembre</option>
+      <option value="diciembre">Diciembre</option>
+    </select>
     <label for="reloj">Hora</label>
-    <input id="reloj" type="range" min="6" max="20" step="0.25" value="17">
+    <input id="reloj" type="range" min="6" max="22" step="0.25" value="17">
     <output id="hora" for="reloj"></output>
   </form>
   <script type="module" src="/src/main.ts"></script>

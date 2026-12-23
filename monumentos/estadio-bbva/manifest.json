@@ -13,7 +13,7 @@
     "NORMAL",
     "_PANEL"
   ],
-  "name": "Estadio BBVA",
+  "name": "Estadio BBVA (El Gigante de Acero)",
   "center": [
     -100.24446,
     25.66913
@@ -27,6 +27,7 @@
     "3": "blanco",
     "4": "pasto",
     "5": "raya",
-    "6": "concreto"
+    "6": "concreto",
+    "7": "vidrio"
   }
 }

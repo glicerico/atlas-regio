@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "centro-roberto-garza-sada",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Centro Roberto Garza Sada",
+  "center": [
+    -100.42227,
+    25.66198
+  ],
+  "height_m": 32.4,
+  "height_source": "https://arquitecturaviva.com/obras/centro-roberto-garza-sada-monterrey",
+  "panels": {
+    "0": "concreto",
+    "1": "concreto2",
+    "2": "ventana",
+    "3": "vidrio",
+    "4": "sombra",
+    "5": "azotea",
+    "6": "azotea-clara"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "safi-metropolitan",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Safi Metropolitan",
+  "center": [
+    -100.33292,
+    25.65037
+  ],
+  "height_m": 233,
+  "height_source": "https://www.skyscrapercenter.com/building/hotel-safi-metropolitan/17623",
+  "panels": {
+    "0": "vidrio",
+    "1": "vidrio2",
+    "2": "metal",
+    "3": "blanco",
+    "4": "azotea",
+    "5": "luz"
+  }
+}

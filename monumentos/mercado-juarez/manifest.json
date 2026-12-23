@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "mercado-juarez",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Mercado Juárez",
+  "center": [
+    -100.31375,
+    25.676545
+  ],
+  "height_m": 23.4,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "blanco",
+    "1": "aplanado-crema",
+    "2": "aplanado-rojo",
+    "3": "concreto",
+    "4": "sombra",
+    "5": "azotea",
+    "6": "lamina",
+    "7": "lamina-cafe"
+  }
+}

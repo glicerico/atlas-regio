@@ -15,17 +15,19 @@
   ],
   "name": "Asta bandera del Cerro del Obispado",
   "center": [
-    -100.34649,
-    25.67626
+    -100.34654,
+    25.67648
   ],
   "height_m": 100.6,
   "height_source": "https://es.wikipedia.org/wiki/Bandera_de_M%C3%A9xico",
   "panels": {
-    "0": "asta",
-    "1": "verde",
-    "2": "blanco",
-    "3": "rojo",
-    "4": "base",
-    "5": "cafe"
+    "0": "acero",
+    "1": "tela-verde",
+    "2": "tela-blanca",
+    "3": "tela-roja",
+    "4": "concreto",
+    "5": "cafe",
+    "6": "cafe-claro",
+    "7": "concreto-rojo"
   }
 }

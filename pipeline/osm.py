@@ -67,6 +67,33 @@ def leer(area, bbox):
     return vias, puntos, areas, rutas
 
 
+@functools.cache
+def incompletas(area):
+    """Áreas con nombre que `leer` no puede armar porque parte de su orilla no lleva etiquetas: [(geometría, etiquetas)]."""
+    con, ruta = _recortar(area)
+    falta = CACHE / f"osm-{area.config['id']}-orillas.parquet"
+    con.sql(f"create or replace table v as select id, refs from '{ruta['vias']}'")
+    con.sql(f"""create table r as select id, tags, unnest(refs) via, unnest(ref_types)::varchar tipo, unnest(ref_roles) rol from '{ruta['relaciones']}'
+                where tags['type'] = 'multipolygon' and map_contains(tags, 'name')""")
+    con.sql("delete from r where tipo <> 'way' or id not in (select r.id from r anti join v on r.via = v.id where r.tipo = 'way')")
+    if not falta.exists():
+        con.sql(f"create table w as select id, refs from st_readosm('{PBF}') where kind = 'way' and id in (select via from r)")
+        con.sql("create or replace table u as select id, unnest(refs) nodo, generate_subscripts(refs, 1) i from w")
+        con.sql(f"create table n as select id, lon, lat from st_readosm('{PBF}') where kind = 'node' and id in (select nodo from u)")
+        temporal = falta.with_suffix(".tmp")
+        con.sql(f"copy (select u.id, i, lon, lat from u join n on u.nodo = n.id) to '{temporal}' (format parquet)")
+        temporal.replace(falta)
+    lineas = {}
+    for i, x, y in con.execute(f"select id, lon, lat from '{falta}' order by id, i").fetchall():
+        lineas.setdefault(i, []).append((x, y))
+    salen = {}
+    for i, tags, via, rol in con.execute("select id, tags, via, rol from r").fetchall():
+        if rol != "inner" and via in lineas:
+            salen.setdefault(i, (dict(tags), []))[1].append(LineString(lineas[via]))
+    armadas = [(shapely.union_all(shapely.get_parts(shapely.polygonize(ls))), t) for t, ls in salen.values()]
+    return [(g, t) for g, t in armadas if not g.is_empty]
+
+
 def picos(area):
     """Cumbres con nombre: (lon, lat, nombre, altura según el relieve)."""
     from terreno import elevacion

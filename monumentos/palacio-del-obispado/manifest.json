@@ -18,15 +18,16 @@
     -100.34225,
     25.67332
   ],
-  "height_m": 20,
-  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "height_m": 25,
+  "height_source": "https://inah.gob.mx/images/boletines/2025/297/Boletin%20297.pdf",
   "panels": {
-    "0": "ocre",
-    "1": "blanco",
-    "2": "piedra",
-    "3": "sombra",
-    "4": "teja",
-    "5": "patio",
-    "6": "cupula"
+    "0": "aplanado",
+    "1": "aplanado-claro",
+    "2": "blanco",
+    "3": "piedra",
+    "4": "sombra",
+    "5": "teja",
+    "6": "madera",
+    "7": "ventana"
   }
 }

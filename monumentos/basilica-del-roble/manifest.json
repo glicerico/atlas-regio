@@ -18,14 +18,16 @@
     -100.31466,
     25.67241
   ],
-  "height_m": 58,
-  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "height_m": 75,
+  "height_source": "https://fermintellez.blogspot.com/2013/11/la-torre-de-la-basilica-del-roble.html",
   "panels": {
     "0": "cantera",
-    "1": "clara",
+    "1": "cantera-clara",
     "2": "sombra",
     "3": "teja",
-    "4": "caratula",
-    "5": "azotea"
+    "4": "mosaico",
+    "5": "blanco",
+    "6": "vitral",
+    "7": "bronce"
   }
 }

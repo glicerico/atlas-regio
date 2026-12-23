@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "centro-de-las-artes",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Centro de las Artes",
+  "center": [
+    -100.28395,
+    25.67765
+  ],
+  "height_m": 18.3,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "ladrillo",
+    "1": "lamina",
+    "2": "madera",
+    "3": "ventana",
+    "4": "metal",
+    "5": "vidrio",
+    "6": "ladrillo-claro",
+    "7": "vidrio-claro"
+  }
+}

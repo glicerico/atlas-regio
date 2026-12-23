@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "sagrado-corazon",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Parroquia del Sagrado Corazón de Jesús",
+  "center": [
+    -100.30998,
+    25.67332
+  ],
+  "height_m": 29.7,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "cantera",
+    "1": "cantera-gris",
+    "2": "sombra",
+    "3": "madera",
+    "4": "azotea",
+    "5": "aplanado",
+    "6": "metal",
+    "7": "luz"
+  }
+}

@@ -30,6 +30,7 @@ void fachada(inout vec3 c) {
   if (uTema > .5) c = mix(mix(c, vec3(.70, .69, .66), .75), vTema.rgb, vTema.a);
   if (vDatos.z > .5) { // azotea
     c *= .96 + .06 * azar(floor(vMuro.xz * .22));
+    if (uTema < .5) c *= vec3(1.14, 1.19, 1.08); // con el sol bajo los techos sólo reciben la luz azul del cielo
     return;
   }
   bool torre = tipo > 1.5 && tipo < 2.5, cristal = torre && s < .62;
@@ -56,9 +57,9 @@ const reemplazar = (s: string, pares: [string, string][]) => pares.reduce((t, [a
   return t.replace(a, b)
 }, s)
 
-function preparar(m: T.MeshLambertMaterial, o: { vertice?: string; atributos?: string; usa?: string; color?: string; salida?: string; clave: string }) {
+function preparar(m: T.MeshLambertMaterial, o: { vertice?: string; atributos?: string; usa?: string; color?: string; salida?: string; clave: string; propias?: Record<string, T.IUniform> }) {
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U)
+    Object.assign(s.uniforms, U, o.propias)
     s.vertexShader = reemplazar(s.vertexShader, [
       ['#include <common>', `#include <common>\nvarying vec3 vMundo;\n${o.atributos ?? ''}`],
       ['#include <project_vertex>', `#include <project_vertex>
@@ -90,18 +91,116 @@ export const edificios = preparar(new T.MeshLambertMaterial({ vertexColors: true
     if (uTema > .5 && uTema < 1.5) { int m = int(aManzana + .5); vTema = texelFetch(uTabla, ivec2(m % 64, m / 64), 0); }
     else if (uTema > 1.5 && uTema < 2.5) { int k = 0; for (int i = 0; i < 4; i++) if (aDatos.w >= uCortes[i]) k = i + 1; vTema = vec4(uRampa[k], .92); }`, usa: FACHADA, color: 'fachada(diffuseColor.rgb);', salida: REFLEJO })
 
+// aHoja: -1 en el tronco; en la copa, de 0 (adentro y abajo) a 1 (arriba y afuera).
 export const copas = preparar(new T.MeshLambertMaterial({ color: '#ffffff' }), {
-  clave: 'copas', atributos: 'varying float vAlto;', vertice: 'vAlto = position.y;', usa: 'varying float vAlto;',
-  color: 'diffuseColor.rgb *= mix(.55, 1.12, smoothstep(.15, .95, vAlto));' })
+  clave: 'copas', atributos: 'attribute float aHoja; varying float vHoja;', vertice: 'vHoja = aHoja;',
+  usa: `varying float vHoja; float follaje = 0.;`,
+  color: `if (vHoja < -.5) diffuseColor.rgb = vec3(.17, .125, .09);
+    else {
+      vec3 p = vMundo * 2.6; float d = distance(uCam, vMundo), cerca = 1. - smoothstep(60., 260., d);
+      if (cerca > 0.) follaje = cerca * (sin(p.x + sin(p.y * 1.3 + p.z)) * sin(p.y * 1.2 + sin(p.x - p.z)) * sin(p.z + sin(p.x * 1.4)) + .6 * sin(p.x * 3.7 + 1.3 * sin(p.z * 2.9)) * sin(p.y * 4.1 + 1.3 * sin(p.x * 2.3)) * sin(p.z * 3.3 + p.y));
+      diffuseColor.rgb *= mix(vec3(.42, .46, .44), vec3(1.16, 1.14, 1.), max(vHoja, 0.)) * (1. + .42 * follaje);
+    }`,
+  // De cerca, la orilla de la copa se rompe en hojas.
+  salida: 'if (follaje != 0. && abs(dot(normalize(normal), normalize(vMundo - uCam))) < .16 + .32 * follaje) discard;' })
 
-/** Material de un monumento; `vidrios` dice cuánto refleja cada panel del estándar. */
-export function monumento(vidrios: number[]) {
-  const v = Array.from({ length: 8 }, (_, i) => vidrios[i] ?? 0).map((x) => x.toFixed(2)).join(', ')
+/** Clases de los paneles: el nombre se lee hasta el primer guion o número (`cantera-clara` y `cantera2` son `cantera`). */
+const CLASES: Record<string, number> = {
+  ladrillo: 1, cantera: 2, piedra: 2, concreto: 3, teja: 4, madera: 5, metal: 6, lamina: 6, acero: 6, oxido: 7,
+  aplanado: 8, muro: 8, blanco: 8, azotea: 9, vidrio: 10, ventana: 11, vitral: 11, luz: 12,
+  sombra: -1, oscuro: -1, oscura: -1, pasto: -1, agua: -1, espuma: -1, asfalto: -1, raya: -1, patio: -1, // sin textura ni reflectores
+}
+// Textura por clase, en metros sobre el muro: `u` a lo largo, `v` hacia arriba. Cada trazo conserva su tono medio al alejarse, para que no parpadee.
+const PANELES = /* glsl */ `
+flat varying float vClase; varying float vVidrio; varying vec3 vLugar, vNorma; uniform float uFoco, uAlto;
+float vidrio = 0.; vec3 emite = vec3(0.);
+float ruido(vec2 p) {
+  vec2 i = floor(p), f = p - i; f *= f * (3. - 2. * f);
+  return mix(mix(azar(i), azar(i + vec2(1., 0.)), f.x), mix(azar(i + vec2(0., 1.)), azar(i + 1.), f.x), f.y);
+}
+float junta(float x, float w, float g) { // línea de grosor g en cada entero, con filtro de ancho w
+  float d = abs(fract(x + .5) - .5);
+  return mix(clamp((g * .5 + w * .5 - d) / w, 0., min(1., g / w)), g, smoothstep(.35, .9, w));
+}
+float lejos(float w) { return 1. - smoothstep(.3, .9, w); }
+void panel(inout vec3 c) {
+  int k = int(floor(vClase + .5));
+  vidrio = vVidrio;
+  if (k < 1) return;
+  vec3 n = normalize(vNorma), p = vLugar, px = dFdx(p), py = dFdy(p);
+  float plano = length(n.xz), g = floor(atan(n.z, n.x) * 10.186 + .5) / 10.186; // 64 rumbos: en un muro curvo la textura avanza por caras
+  bool piso = plano < .3;
+  vec2 t = piso ? vec2(1., 0.) : vec2(-sin(g), cos(g));
+  float u = dot(p.xz, t), v = piso ? p.z : p.y / plano;
+  vec2 w = vec2(abs(dot(px.xz, t)) + abs(dot(py.xz, t)), piso ? abs(px.z) + abs(py.z) : (abs(px.y) + abs(py.y)) / plano) + 1e-4;
+  float mancha = ruido(vec2(u, v) * .35 + 7.) - .5; // tono suave de varios metros
+  if (k == 1) {
+    vec2 q = vec2(u / .6, v / .24), r = w / vec2(.6, .24); float hilada = floor(q.y); q.x += .5 * mod(hilada, 2.);
+    c *= 1. + .26 * (azar(vec2(floor(q.x), hilada)) - .5) * lejos(max(r.x, r.y)) + .14 * mancha + .1 * (ruido(vec2(u * .9, v * 2.4)) - .5) * lejos(w.y * 2.4);
+    c = mix(c, vec3(.62, .58, .52), .42 * max(junta(q.y, r.y, .13), junta(q.x, r.x, .055)));
+  } else if (k == 2) {
+    vec2 q = vec2(u / 1.15, v / .58), r = w / vec2(1.15, .58); float hilada = floor(q.y); q.x += .5 * mod(hilada, 2.) + .2 * azar(vec2(hilada, 3.));
+    float s = azar(vec2(floor(q.x), hilada));
+    c *= mix(vec3(1.), mix(vec3(.9, .9, .92), vec3(1.1, 1.07, 1.01), s), lejos(max(r.x, r.y))) * (1. + .13 * mancha);
+    c *= 1. - .3 * max(junta(q.y, r.y, .09), junta(q.x, r.x, .045));
+  } else if (k == 3) {
+    vec2 q = vec2(u / 2.4, v / 1.8), r = w / vec2(2.4, 1.8);
+    c *= 1. + .07 * (azar(floor(q)) - .5) * lejos(max(r.x, r.y)) + .1 * mancha;
+    if (!piso) c *= 1. - .15 * smoothstep(.5, .95, ruido(vec2(u * 1.1, v * .09))) * lejos(w.x * 1.1); // escurrimientos
+    c *= 1. - .22 * max(junta(q.y, r.y, .035), junta(q.x, r.x, .028));
+  } else if (k == 4) {
+    vec2 q = vec2(u / .42, v / .7), r = w / vec2(.42, .7);
+    c *= 1. + .3 * (azar(floor(q)) - .5) * lejos(max(r.x, r.y)) + .22 * mancha;
+    c *= 1. + .2 * cos(q.x * 6.2832) * lejos(r.x * 1.6) - .3 * junta(q.y, r.y, .16);
+  } else if (k == 5) {
+    float q = u / .28, r = w.x / .28;
+    c *= 1. + .2 * (azar(vec2(floor(q), 5.)) - .5) * lejos(r) + .16 * (ruido(vec2(u * 5., v * .5)) - .5) * lejos(w.x * 5.) + .1 * mancha;
+    c *= 1. - .4 * junta(q, r, .09);
+  } else if (k == 6) {
+    float q = u / .75, r = w.x / .75;
+    c *= 1. + .09 * sin(q * 6.2832) * lejos(r * 1.6) + .1 * mancha;
+    c *= 1. - .16 * junta(v / 3., w.y / 3., .03);
+  } else if (k == 7) {
+    float a = ruido(vec2(u * .55, v * .3)), b = ruido(vec2(u * 1.9, v * .55) + 31.) * lejos(w.x * 1.9);
+    c *= mix(vec3(.66, .6, .6), vec3(1.26, 1.1, .92), smoothstep(.15, .85, a * .65 + b * .35));
+  } else if (k == 8) {
+    c *= 1. + .055 * mancha + .035 * (ruido(vec2(u * 1.3, v * .4)) - .5) * lejos(w.x * 1.3);
+  } else if (k == 9) {
+    c *= 1. + .1 * mancha + .07 * (ruido(p.xz * .9) - .5) * lejos((w.x + w.y) * .9);
+  } else if (k == 10 && !piso) {
+    vec2 q = vec2(u / 1.6, p.y / 4.), r = vec2(w.x / 1.6, w.y / 4.), id = floor(q);
+    float cerca = lejos(max(r.x, r.y)), piezas = floor(id.x / 4.);
+    c *= 1. + .16 * (azar(id) - .5) * cerca;
+    float marco = max(junta(q.y, r.y, .13), junta(q.x, r.x, .06));
+    c = mix(c, c * .5 + .05, .5 * marco); vidrio *= 1. - .55 * marco;
+    // De noche se prenden oficinas completas, no ventanas sueltas; por eso se distinguen desde más lejos.
+    vec2 of = vec2(piezas, id.y); float juntas = lejos(max(r.x * .25, r.y)), prende = step(.66, azar(of * 1.7)) * mix(.8, .6 + .4 * azar(id + 9.), cerca);
+    emite = mix(vec3(1., .72, .38), vec3(1., .85, .6), azar(of.yx)) * mix(.27, prende, juntas) * (1. - marco) * .85;
+  } else if (k == 11) {
+    emite = mix(vec3(1., .66, .3), c * 2.2, .45) * (.75 + .25 * azar(floor(vec2(u, v) * .4)));
+  } else if (k == 12) emite = c * 1.1 + .15;
+  if (k < 9 && !piso) c *= mix(.8, 1., smoothstep(-.5, 5., p.y)); // oscurece junto al suelo
+}`
+const NOCTURNO = /* glsl */ `
+  if (uNoche > .01) {
+    float hora = smoothstep(.2, .9, uNoche); vec3 n = normalize(normal);
+    outgoingLight += emite * hora;
+    // Reflectores al pie: bañan el muro de abajo hacia arriba; techos y cristales casi no reciben luz.
+    float sube = exp(-max(vLugar.y, 0.) / uAlto), charco = 1. + .16 * exp(-max(vLugar.y, 0.) / 7.) * (sin(vLugar.x * .8) + sin(vLugar.z * .8));
+    float recibe = clamp(.8 - n.y * 1.1, .12, 1.) * (vClase < -.5 ? .15 : vClase > 9.5 ? .12 : .74);
+    outgoingLight += diffuseColor.rgb * vec3(1., .69, .38) * hora * uFoco * recibe * sube * charco;
+  }`
+
+/** Material de un monumento según la clase de cada panel. `foco`: qué tanto lo alumbran de noche. Todos comparten un solo programa. */
+export function monumento(paneles: Record<string, string>, altura: number, foco: number) {
+  const clases = new Array<number>(8).fill(0), vidrios = new Array<number>(8).fill(0)
+  for (const [i, nombre] of Object.entries(paneles)) {
+    const k = CLASES[nombre.split(/[-\d]/)[0]] ?? 0
+    clases[+i] = k; vidrios[+i] = nombre.startsWith('vidrio-claro') ? 0.85 : k === 10 ? 1 : k === 11 ? 0.4 : k === 6 ? 0.16 : 0
+  }
   return preparar(new T.MeshLambertMaterial({ vertexColors: true }), {
-    clave: `monumento ${v}`, atributos: 'attribute float _panel; varying float vPanel;', vertice: 'vPanel = _panel;',
-    usa: `varying float vPanel; const float VIDRIOS[8] = float[8](${v}); float vidrio = 0., prendida = 0.;`,
-    color: `vidrio = VIDRIOS[int(vPanel + .5)];
-      vec2 casilla = floor(vec2(dot(vMundo.xz, vec2(.31, .23)), vMundo.y * .25));
-      prendida = step(.3, vidrio) * step(.6, azar(casilla)) * .8;`,
-    salida: REFLEJO })
+    clave: 'monumento', propias: { uClases: { value: clases }, uVidrios: { value: vidrios }, uFoco: { value: foco }, uAlto: { value: Math.min(Math.max(altura * 0.55, 9), 42) } },
+    atributos: 'attribute float _panel; uniform float uClases[8], uVidrios[8]; flat varying float vClase; varying float vVidrio; varying vec3 vLugar, vNorma;',
+    vertice: 'int iP = int(_panel + .5); vClase = uClases[iP]; vVidrio = uVidrios[iP]; vLugar = transformed; vNorma = objectNormal;',
+    usa: PANELES, color: 'panel(diffuseColor.rgb);', salida: REFLEJO.replace(/\n  outgoingLight \+=.*/, '') + NOCTURNO })
 }

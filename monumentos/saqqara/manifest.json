@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "saqqara",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Saqqara Residences",
+  "center": [
+    -100.3496,
+    25.65186
+  ],
+  "height_m": 150,
+  "height_source": "https://www.skyscrapercenter.com/building/saqqara-residences-1/20595",
+  "panels": {
+    "0": "vidrio",
+    "1": "blanco",
+    "2": "concreto",
+    "3": "vidrio-claro",
+    "4": "sombra",
+    "5": "azotea"
+  }
+}

@@ -22,9 +22,11 @@
   "height_source": "https://structurae.net/en/structures/puente-de-la-unidad",
   "panels": {
     "0": "concreto",
-    "1": "tirante",
+    "1": "blanco-tirante",
     "2": "asfalto",
     "3": "raya",
-    "4": "sombra"
+    "4": "sombra",
+    "5": "luz",
+    "6": "barandal"
   }
 }

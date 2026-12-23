@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "colegio-civil",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Colegio Civil Centro Cultural Universitario",
+  "center": [
+    -100.31577,
+    25.67414
+  ],
+  "height_m": 15.3,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "cantera",
+    "2": "piedra",
+    "3": "ventana",
+    "4": "madera",
+    "5": "azotea",
+    "6": "sombra",
+    "7": "metal"
+  }
+}

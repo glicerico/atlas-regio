@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "la-milarca",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Museo La Milarca",
+  "center": [
+    -100.3272,
+    25.64424
+  ],
+  "height_m": 16,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "teja",
+    "2": "teja-oscura",
+    "3": "cantera",
+    "4": "ventana",
+    "5": "madera",
+    "6": "oxido",
+    "7": "vidrio"
+  }
+}

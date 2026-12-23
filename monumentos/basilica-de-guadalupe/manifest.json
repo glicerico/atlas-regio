@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "basilica-de-guadalupe",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Basílica de Nuestra Señora de Guadalupe",
+  "center": [
+    -100.31451,
+    25.65758
+  ],
+  "height_m": 37,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "lamina",
+    "1": "concreto",
+    "2": "blanco",
+    "3": "vitral",
+    "4": "sombra",
+    "5": "aplanado",
+    "6": "aplanado-rojo",
+    "7": "aplanado-crema"
+  }
+}

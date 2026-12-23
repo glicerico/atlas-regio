@@ -21,17 +21,25 @@ def _censo(claves, ha):
     c, n = inegi.censo(), inegi.numero
     filas = [c.get(k, {}) for k in claves]
     v = {k: np.array([n(f.get(k)) for f in filas]) for k in
-         ("POBTOT", "P_60YMAS", "POB0_14", "VIVPARH_CV", "VIVPAR_DES", "TVIVPAR", "VPH_INTER", "PROM_OCUP")}
+         ("POBTOT", "P_60YMAS", "POB0_14", "VIVPARH_CV", "VIVPAR_DES", "TVIVPAR", "VPH_INTER", "PROM_OCUP",
+          "VPH_AUTOM", "VPH_C_ELEC", "VPH_S_ELEC", "PSINDER", "PDER_SS", "GRAPROES", "P_15YMAS")}
     with np.errstate(divide="ignore", invalid="ignore"):
         pocos, sola = v["POBTOT"] < 20, v["TVIVPAR"] < 10  # con tan pocos casos el porcentaje no dice nada
         por = lambda a, b, falta: np.where(falta | ~(b > 0), np.nan, 100 * a / b)
+        # VIVPARH_CV y POBTOT incluyen a quienes no respondieron: si pasan de 10 %, el resultado no describe la manzana.
+        faltan = lambda a, b, total: np.nan_to_num(v[a], nan=1) + np.nan_to_num(v[b], nan=1) < 0.9 * v[total]
+        callan = sola | faltan("VPH_C_ELEC", "VPH_S_ELEC", "VIVPARH_CV")
         return v["POBTOT"], {
             "densidad": v["POBTOT"] / ha,
             "mayores": por(v["P_60YMAS"], v["POBTOT"], pocos),
             "ninez": por(v["POB0_14"], v["POBTOT"], pocos),
             "deshabitadas": por(v["VIVPAR_DES"], v["TVIVPAR"], sola),
-            "internet": por(v["VPH_INTER"], v["VIVPARH_CV"], sola),
-            "ocupantes": np.where(sola, np.nan, v["PROM_OCUP"])}
+            "internet": por(v["VPH_INTER"], v["VIVPARH_CV"], callan),
+            "ocupantes": np.where(sola, np.nan, v["PROM_OCUP"]),
+            "sinauto": por(v["VIVPARH_CV"] - v["VPH_AUTOM"], v["VIVPARH_CV"], callan),
+            # Promedio de las personas de 15 años o más. Un 0 contradice al resto del renglón, así que se deja sin dato.
+            "escolaridad": np.where(pocos | (v["P_15YMAS"] < 20) | ~(v["GRAPROES"] > 0), np.nan, v["GRAPROES"]),
+            "sinsalud": por(v["PSINDER"], v["POBTOT"], pocos | faltan("PSINDER", "PDER_SS", "POBTOT"))}
 
 
 def _verde_cercano(area, manzanas, poblacion):
@@ -94,7 +102,7 @@ def procesar(area):
         i, j = arbol.query(shapely.buffer(g, 12 if nombre == "manzanas" else 0), predicate="intersects")
         _, primero = np.unique(j, return_index=True)  # cada negocio cuenta una sola vez
         v["empleos"] = np.bincount(i[primero], personas[j[primero]], len(g)) / (shapely.area(g) / 1e4)
-        dec = {"densidad": 0, "empleos": 0, "ocupantes": 1, "verde": 1, "calor": 1}
+        dec = {"densidad": 0, "empleos": 0, "ocupantes": 1, "verde": 1, "calor": 1, "escolaridad": 1}
         v = {k: np.round(x, dec.get(k, 0)) for k, x in v.items()}
         tablas[nombre] = v
         gg = transform(DE_UTM, g)

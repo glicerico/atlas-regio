@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "cerveceria-cuauhtemoc",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Cervecería Cuauhtémoc",
+  "center": [
+    -100.3173,
+    25.69398
+  ],
+  "height_m": 59.6,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "ladrillo",
+    "1": "blanco",
+    "2": "lamina-roja",
+    "3": "ventana",
+    "4": "sombra",
+    "5": "azotea",
+    "6": "verde",
+    "7": "concreto"
+  }
+}

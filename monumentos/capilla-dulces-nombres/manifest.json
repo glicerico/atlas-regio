@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "capilla-dulces-nombres",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Capilla de los Dulces Nombres",
+  "center": [
+    -100.308969,
+    25.668465
+  ],
+  "height_m": 10.8,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "muro",
+    "2": "cantera",
+    "3": "madera",
+    "4": "azotea",
+    "5": "metal",
+    "6": "sombra",
+    "7": "luz"
+  }
+}

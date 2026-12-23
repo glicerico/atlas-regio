@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "estadio-de-beisbol",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Estadio de Béisbol Monterrey (Walmart Park)",
+  "center": [
+    -100.31554,
+    25.71811
+  ],
+  "height_m": 36,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "butaca",
+    "2": "lona",
+    "3": "sombra",
+    "4": "pasto",
+    "5": "tierra",
+    "6": "rojo",
+    "7": "blanco"
+  }
+}

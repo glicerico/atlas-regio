@@ -13,6 +13,7 @@ from pmtiles.tile import Compression, TileType
 from arboles import arboles_utm
 from comun import A_MERC, A_UTM, CACHE, DE_UTM, R, RAIZ, escribir_pmtiles, transform
 from edificios import edificios_utm
+from techos import colores
 from terreno import elevacion
 
 Z = 15
@@ -55,6 +56,7 @@ def procesar(area):
     (i, j), d = arbol.query_nearest(shapely.centroid(geoms), max_distance=25, return_distance=True, all_matches=False)
     manzana = np.full(len(geoms), -1)
     manzana[i] = j
+    paleta, color = colores(area, geoms, manzana)
 
     arboles = arboles_utm(area, geoms)
     arboles = arboles[~shapely.contains_xy(shapely.union_all(sin_arboles), arboles[:, 0], arboles[:, 1])]
@@ -67,17 +69,17 @@ def procesar(area):
         # Tipo sólo para el aspecto: 0 casa, 1 edificio medio, 2 torre, 3 nave o plaza comercial.
         tipo = 2 if h > 38 else 3 if area_m2 > 1800 and h < 16 else 1 if h > 10.5 or area_m2 > 700 else 0
         teselas.setdefault(cual(*centros[i]), {"edificios": [], "arboles": []})["edificios"].append(
-            {"geometry": g, "properties": {"h": round(h * 10), "z": round(bajo[i] * 10), "t": tipo, "m": int(manzana[i])}})
+            {"geometry": g, "properties": {"h": round(h * 10), "z": round(bajo[i] * 10), "t": tipo, "m": int(manzana[i]), "c": int(color[i])}})
     lon, lat = DE_UTM(arboles[:, 0], arboles[:, 1])
     mx, my = A_MERC(lon, lat)
     suelo = elevacion(area.ciudad, lon, lat)
     for x, y, zz, h in zip(mx, my, suelo, arboles[:, 2]):
         teselas.setdefault(cual(x, y), {"edificios": [], "arboles": []})["arboles"].append(
             {"geometry": shapely.Point(x, y), "properties": {"h": round(float(h) * 10), "z": round(float(zz) * 10)}})
-    with multiprocessing.get_context("fork").Pool() as p:
+    with multiprocessing.get_context("fork").Pool(3) as p:
         salen = p.map(_codificar, teselas.items(), chunksize=2)
     escribir_pmtiles(area.salida / "ciudad.pmtiles", salen, TileType.MVT, Compression.GZIP, area.ciudad, Z, Z,
-                     {"vector_layers": [{"id": "edificios", "fields": {}}, {"id": "arboles", "fields": {}}]})
+                     {"vector_layers": [{"id": "edificios", "fields": {}}, {"id": "arboles", "fields": {}}], "techos": paleta})
     area.guardar("area.json", {**area.config, "monumentos": monumentos, "teselas": sorted(k for k, *_ in ((t[0][1:],) for t in salen))})
     return {"teselas": len(salen), "edificios": len(geoms), "quitados": int(quitar.sum()), "arboles": len(arboles),
             "MB": round(sum(len(d) for _, d in salen) / 1e6, 1), "bases": {m["id"]: m["base"] for m in monumentos}}

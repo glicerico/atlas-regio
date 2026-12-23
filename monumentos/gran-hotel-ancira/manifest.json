@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "gran-hotel-ancira",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Gran Hotel Ancira",
+  "center": [
+    -100.31226,
+    25.66606
+  ],
+  "height_m": 29.5,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "cantera",
+    "1": "cantera-clara",
+    "2": "metal",
+    "3": "ventana",
+    "4": "blanco",
+    "5": "sombra",
+    "6": "aplanado",
+    "7": "lamina"
+  }
+}

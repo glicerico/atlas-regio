@@ -19,7 +19,7 @@
     25.67151
   ],
   "height_m": 305.3,
-  "height_source": "https://www.skyscrapercenter.com/city/monterrey/buildings",
+  "height_source": "https://www.skyscrapercenter.com/building/top-torre-1/24089",
   "panels": {
     "0": "vidrio",
     "1": "vidrio-claro",
@@ -27,6 +27,7 @@
     "3": "blanco",
     "4": "azotea",
     "5": "sombra",
-    "6": "piedra"
+    "6": "ventana",
+    "7": "luz"
   }
 }

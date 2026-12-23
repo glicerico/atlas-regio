@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "san-juan-bautista-garcia",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Parroquia de San Juan Bautista",
+  "center": [
+    -100.59455,
+    25.81221
+  ],
+  "height_m": 24.7,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "cantera-clara",
+    "2": "sombra",
+    "3": "azotea",
+    "4": "metal",
+    "5": "madera",
+    "6": "blanco",
+    "7": "oxido"
+  }
+}

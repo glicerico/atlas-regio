@@ -18,7 +18,7 @@
     -100.31199,
     25.72255
   ],
-  "height_m": 24,
+  "height_m": 33,
   "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
   "panels": {
     "0": "concreto",
@@ -27,6 +27,7 @@
     "3": "azul",
     "4": "pasto",
     "5": "raya",
-    "6": "metal"
+    "6": "piedra",
+    "7": "luz"
   }
 }

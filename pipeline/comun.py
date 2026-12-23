@@ -119,13 +119,15 @@ def _tesela(clave):
     for nombre, (geoms, props, zmin, arbol) in capas.items():
         idx = np.sort(arbol.query(recorte, predicate="intersects"))
         idx = idx[zmin[idx] <= z]
+        if nombre == "nombres":  # un rótulo va entero y solo en la tesela de su centro: cortado saldría dos veces
+            idx = idx[shapely.contains(recorte, shapely.line_interpolate_point(geoms[idx], 0.5, normalized=True))]
         if not len(idx):
             continue
         g = geoms[idx]
         dim = shapely.get_dimensions(g)
         if z < zmax:
             g = shapely.make_valid(shapely.simplify(g, lado / 4096))
-        corta = ~shapely.contains_properly(recorte, g)
+        corta = ~shapely.contains_properly(recorte, g) & (nombre != "nombres")
         g[corta] = shapely.intersection(shapely.make_valid(g[corta]), recorte)
         salen = []
         for i, q, d in zip(idx, g, dim):

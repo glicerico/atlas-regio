@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "parroquia-de-fatima",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Parroquia Santuario de Nuestra Señora de Fátima",
+  "center": [
+    -100.37166,
+    25.64939
+  ],
+  "height_m": 25,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "blanco",
+    "2": "ladrillo",
+    "3": "vitral",
+    "4": "vidrio",
+    "5": "sombra",
+    "6": "piedra",
+    "7": "aplanado-ocre"
+  }
+}

@@ -1,5 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Piezas para construir monumentos con código: +X este, +Y arriba, -Z norte, en metros.
+/** Una planta convexa va entera; una cóncava se parte en triángulos (recorte de orejas). */
+function triangulos(p) {
+  const cruz = (a, b, c) => (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]), q = [...p], sale = []
+  if (p.every((b, i) => cruz(p[(i + p.length - 1) % p.length], b, p[(i + 1) % p.length]) >= -1e-6)) return [[...p]]
+  while (q.length > 2) {
+    const en = (i) => [q[(i + q.length - 1) % q.length], q[i], q[(i + 1) % q.length]]
+    const i = Math.max(0, q.findIndex((_, k) => { const [a, b, c] = en(k); return cruz(a, b, c) > 0 && !q.some((r) => r !== a && r !== b && r !== c && cruz(a, b, r) >= 0 && cruz(b, c, r) >= 0 && cruz(c, a, r) >= 0) }))
+    sale.push(en(i)); q.splice(i, 1)
+  }
+  return sale
+}
 export class Forma {
   pos = []; nor = []; col = []; pan = []; idx = []
   constructor(paneles) { this.paneles = paneles } // { nombre: [índice, '#color'] }
@@ -27,7 +38,7 @@ export class Forma {
       this.cara([[ax, y0, az], [bx, y0, bz], [bx, alto(j), bz], [ax, alto(i), az]], panel, tinte)
     }
     if (techo) this.cara(planta.map(([x, z], i) => [x, alto(i), z]), techo)
-    if (y0 > 0.5) this.cara([...planta].reverse().map(([x, z]) => [x, y0, z]), panel, 0.6)
+    if (y0 > 0.5) for (const t of triangulos(planta)) this.cara(t.reverse().map(([x, z]) => [x, y0, z]), panel, 0.6)
   }
 
   /** Extruye un perfil [[u, y]...] (antihorario visto desde +n) entre los planos -g/2 y g/2. */

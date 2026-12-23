@@ -18,13 +18,15 @@
     -100.31106,
     25.67093
   ],
-  "height_m": 122,
-  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "height_m": 140,
+  "height_source": "https://es.wikipedia.org/wiki/Edificio_Latino",
   "panels": {
     "0": "blanco",
     "1": "vidrio",
     "2": "azotea",
     "3": "metal",
-    "4": "base"
+    "4": "concreto",
+    "5": "sombra",
+    "6": "metal-blanco"
   }
 }

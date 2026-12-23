@@ -22,8 +22,10 @@
   "height_source": "https://ru.historicas.unam.mx/handle/20.500.12525/1115",
   "panels": {
     "0": "cantera",
-    "1": "clara",
-    "2": "bronce",
-    "3": "sombra"
+    "1": "cantera-clara",
+    "2": "cantera-oscura",
+    "3": "metal",
+    "4": "metal-verde",
+    "5": "placa"
   }
 }
