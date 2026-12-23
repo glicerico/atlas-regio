@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "condotec",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Residencias Condotec",
+  "center": [
+    -100.29085,
+    25.64814
+  ],
+  "height_m": 90,
+  "height_source": "https://skyscraperpage.com/b118622/monterrey-nuevo-leon/residencias-condotec",
+  "panels": {
+    "0": "ladrillo",
+    "1": "ventana",
+    "2": "vidrio",
+    "3": "sombra",
+    "4": "azotea",
+    "5": "metal",
+    "6": "vidrio-claro"
+  }
+}

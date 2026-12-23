@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "heb-corporativo",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Corporativo H-E-B",
+  "center": [
+    -100.3465,
+    25.6724
+  ],
+  "height_m": 59,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "piedra",
+    "1": "vidrio",
+    "2": "vidrio2",
+    "3": "azotea",
+    "4": "metal",
+    "5": "sombra",
+    "6": "vidrio-claro",
+    "7": "concreto"
+  }
+}

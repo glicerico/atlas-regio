@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "arboleda",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Arboleda (La Nube y torres vecinas)",
+  "center": [
+    -100.35501,
+    25.6481
+  ],
+  "height_m": 132,
+  "height_source": "https://www.skyscrapercenter.com/building/la-nube/42188",
+  "panels": {
+    "0": "vidrio",
+    "1": "piedra",
+    "2": "concreto",
+    "3": "blanco",
+    "4": "oscuro",
+    "5": "azotea",
+    "6": "vidrio-claro",
+    "7": "sombra"
+  }
+}

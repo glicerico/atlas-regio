@@ -6,11 +6,12 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Laser } from './laser'
-import { copas, edificios, monumento, U } from './materiales'
+import { copas, edificios, monumento, U, MURO } from './materiales'
 import { luz, type Sol } from './sol'
 import type { Lejania, Pedido, PedidoLejos, Tesela } from './trabajador'
 
-export interface Monumento { id: string; nombre: string; categoria?: string; alias?: string[]; nota?: string; centro: [number, number]; altura: number; estimada?: boolean; iluminado?: boolean; fuente: string; base: number; paneles: Record<string, string>; vista: { zoom: number; rumbo: number; inclinacion: number } }
+export interface Monumento { id: string; nombre: string; categoria?: string; alias?: string[]; nota?: string; centro: [number, number]; altura: number; estimada?: boolean; iluminado?: boolean; lista?: boolean; // false: no sale en el menú
+  fuente: string; base: number; paneles: Record<string, string>; vista: { zoom: number; rumbo: number; inclinacion: number } }
 export interface Area { id: string; nombre: string; ciudad: [number, number, number, number]; sierra: [number, number, number, number]; monumentos: Monumento[]; teselas: [number, number][] }
 
 const MOVIL = matchMedia('(pointer: coarse)').matches
@@ -78,8 +79,8 @@ function arbol(bolas?: number[][]) {
 function toca(g: T.BufferGeometry, { origin: o, direction: d }: T.Ray, lejos: number) {
   const e = g.boundingSphere!, al = e.center.clone().sub(o), medio = al.dot(d)
   if (medio + e.radius < 0 || medio - e.radius > lejos || al.lengthSq() - medio * medio > e.radius ** 2) return false
-  const p = g.attributes.position.array, ix = g.index!.array, fin = Math.min(ix.length, g.drawRange.count)
-  for (let i = 0; i < fin; i += 3) {
+  const p = g.attributes.position.array, ix = g.index!.array, fin = Math.min(ix.length, g.drawRange.start + g.drawRange.count)
+  for (let i = g.drawRange.start; i < fin; i += 3) {
     const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3, x = p[a], y = p[a + 1], z = p[a + 2]
     const ux = p[b] - x, uy = p[b + 1] - y, uz = p[b + 2] - z, vx = p[c] - x, vy = p[c + 1] - y, vz = p[c + 2] - z
     const nx = d.y * vz - d.z * vy, ny = d.z * vx - d.x * vz, nz = d.x * vy - d.y * vx, det = ux * nx + uy * ny + uz * nz
@@ -113,10 +114,11 @@ const cajas = conVertice(edificios.clone(), 'cajas', `attribute vec4 aCaja, aLad
   vec3 girar(vec3 p) { float c = cos(aLado.z), s = sin(aLado.z); return vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c); }
   void armar() {
     float largo = abs(normal.x) > .5 ? aLado.y : aLado.x;
-    datosCaja = vec4(aDatos.xy, step(.5, normal.y), aDatos.w);
+    datosCaja = vec4(aDatos.xy, aDatos.z + step(.5, normal.y), aDatos.w);
     muroCaja = normal.y > .5 ? vec3(position.x * aLado.x, aCaja.w, position.z * aLado.y) : vec3(((abs(normal.x) > .5 ? position.z : position.x) + .5) * largo, position.y * (aCaja.w + 5.) - 5., largo);
   }
   #define aDatos datosCaja
+  #undef aMuro
   #define aMuro muroCaja`, [
   ['#include <color_vertex>', 'armar();\n#include <color_vertex>\nif (normal.y > .5) vColor = aTecho;'],
   ['#include <beginnormal_vertex>', 'vec3 objectNormal = girar(normal);'],
@@ -126,9 +128,9 @@ const cajas = conVertice(edificios.clone(), 'cajas', `attribute vec4 aCaja, aLad
   edificios.onBeforeCompile, edificios.customProgramCacheKey())
 conVertice(edificios, 'orilla', QUEDA, HUNDIR)
 conVertice(copas, 'orilla', QUEDA + ARBOLEDA, [['#include <begin_vertex>', '#include <begin_vertex>\ntransformed *= quedaArbol(instanceMatrix[3].xz);']])
-const profundidad = conVertice(new T.MeshDepthMaterial({ side: T.DoubleSide }), 'orilla', `attribute vec3 aMuro; attribute vec4 aDatos; ${QUEDA}`, HUNDIR)
+const profundidad = conVertice(new T.MeshDepthMaterial({ side: T.DoubleSide }), 'orilla', `${MURO} attribute vec4 aDatos; ${QUEDA}`, HUNDIR)
 
-interface Pieza { grupo: T.Group; casas: T.BufferGeometry; lejosIdx: number; x: number; z: number; cerca?: T.InstancedMesh[]; lejos?: T.InstancedMesh }
+interface Pieza { grupo: T.Group; casas: T.BufferGeometry; cortes: number[]; x: number; z: number; cerca?: T.InstancedMesh[]; lejos?: T.InstancedMesh }
 
 export class Ciudad implements CustomLayerInterface {
   id = 'ciudad'; type = 'custom' as const; renderingMode = '3d' as const
@@ -265,8 +267,8 @@ export class Ciudad implements CustomLayerInterface {
     for (const p of this.piezas.values()) if (p) {
       const d = Math.hypot(p.x - this.foco.x, p.z - this.foco.z)
       p.grupo.visible = this.deCerca && d < RADIO * 1.25
-      const detalle = d < (MOVIL ? 700 : 1300)
-      p.casas.setDrawRange(0, detalle ? Infinity : p.lejosIdx)
+      const detalle = d < (MOVIL ? 700 : 1300), hileras = d < (MOVIL ? 1000 : 1900), [, principal, medio, fin] = p.cortes
+      p.casas.setDrawRange(hileras ? principal : 0, detalle ? Infinity : hileras ? fin - principal : medio)
       for (const i of p.cerca ?? []) i.visible = detalle
       if (p.lejos) p.lejos.visible = !detalle && d < ARBOLES
     }
@@ -330,9 +332,11 @@ export class Ciudad implements CustomLayerInterface {
     g.setAttribute('position', new T.BufferAttribute(t.pos, 3))
     g.setAttribute('normal', new T.BufferAttribute(t.nor, 4, true))
     g.setAttribute('color', new T.BufferAttribute(t.col, 4, true))
-    g.setAttribute('aMuro', new T.BufferAttribute(t.muro, 3))
+    g.setAttribute('aMuro32', new T.BufferAttribute(t.muro, 4))
     g.setAttribute('aDatos', new T.BufferAttribute(t.datos, 4))
     g.setAttribute('aManzana', new T.BufferAttribute(t.manzana, 1))
+    // Ya en la tarjeta gráfica, la copia en memoria sobra; posiciones e índices se usan para saber qué se tocó.
+    for (const n of ['normal', 'color', 'aMuro32', 'aDatos', 'aManzana']) (g.attributes[n] as T.BufferAttribute).onUpload(function (this: { array: unknown }) { this.array = null })
     g.setIndex(new T.BufferAttribute(t.idx, 1))
     g.computeBoundingSphere()
     const grupo = new T.Group(), casas = new T.Mesh(g, edificios)
@@ -340,7 +344,7 @@ export class Ciudad implements CustomLayerInterface {
     casas.customDepthMaterial = profundidad
     grupo.add(casas)
     // El centro es el de la tesela: hay teselas sólo con árboles, sin edificios de donde sacarlo.
-    const c = this.teselas.find((q) => `${q.x}/${q.y}` === t.clave)!, pieza: Pieza = { grupo, casas: g, lejosIdx: t.lejos, x: c.cx, z: c.cz }, n = t.arboles.length / 5
+    const c = this.teselas.find((q) => `${q.x}/${q.y}` === t.clave)!, pieza: Pieza = { grupo, casas: g, cortes: t.cortes, x: c.cx, z: c.cz }, n = t.arboles.length / 5
     if (n) {
       const m = new T.Matrix4(), q = new T.Quaternion(), arriba = new T.Vector3(0, 1, 0), v = new T.Vector3(), s = new T.Vector3(), color = new T.Color()
       const forma = (i: number) => Math.floor(t.arboles[i * 5 + 4] * 7919) % COPAS.length, cuantos = COPAS.map(() => 0)
@@ -498,7 +502,7 @@ export class Sombra implements CustomLayerInterface {
     defines: { [`ES_${c.toUpperCase()}`]: 1 },
     vertexShader: /* glsl */ `uniform vec2 uCorre; uniform vec3 uCanal; ${QUEDA} ${ARBOLEDA}
       #ifdef ES_AMURO
-        attribute vec3 aMuro; attribute vec4 aDatos;
+        ${MURO} attribute vec4 aDatos;
       #endif
       #ifdef ES_ARBOL
         attribute float aBase;
@@ -561,7 +565,7 @@ export class Sombra implements CustomLayerInterface {
     const antes: [T.Mesh, T.Material][] = [], [muro, arbol, monumento] = this.materiales
     const lineas = this.excluir?.visible
     if (this.excluir) this.excluir.visible = false
-    escena.traverseVisible((o) => { if (o instanceof T.Mesh) { antes.push([o, o.material as T.Material]); o.material = o instanceof T.InstancedMesh ? arbol : o.geometry.attributes.aMuro ? muro : monumento } })
+    escena.traverseVisible((o) => { if (o instanceof T.Mesh) { antes.push([o, o.material as T.Material]); o.material = o instanceof T.InstancedMesh ? arbol : o.geometry.attributes.aMuro32 ? muro : monumento } })
     const previa = this.dibujo.shadowMap.enabled
     this.dibujo.shadowMap.enabled = false
     this.dibujo.setRenderTarget(this.blanco)

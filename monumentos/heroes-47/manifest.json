@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "heroes-47",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Héroes 47",
+  "center": [
+    -100.299851,
+    25.67361
+  ],
+  "height_m": 93,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "muro-ocre",
+    "2": "ventana",
+    "3": "piedra",
+    "4": "muro-terracota",
+    "5": "blanco",
+    "6": "azotea",
+    "7": "sombra"
+  }
+}

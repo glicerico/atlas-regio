@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "torre-miravalle",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre Miravalle",
+  "center": [
+    -100.36394,
+    25.67408
+  ],
+  "height_m": 91.5,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "blanco",
+    "2": "ventana",
+    "3": "azotea",
+    "4": "lamina",
+    "5": "sombra",
+    "6": "vidrio"
+  }
+}

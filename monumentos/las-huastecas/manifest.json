@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "las-huastecas",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Las Huastecas",
+  "center": [
+    -100.4529,
+    25.6564
+  ],
+  "height_m": 85,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "vidrio",
+    "2": "vidrio-claro",
+    "3": "vidrio-bronce",
+    "4": "sombra",
+    "5": "azotea",
+    "6": "oxido",
+    "7": "concreto2"
+  }
+}

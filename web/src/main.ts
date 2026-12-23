@@ -43,6 +43,11 @@ async function iniciar() {
   })
   mapa.addControl(new AttributionControl({ compact: true, customAttribution: '<a href="https://github.com/glicerico/atlas-regio#fuentes">Código y fuentes</a>' }), 'bottom-right')
   // En pantallas chicas los créditos empiezan plegados; el botón ⓘ los abre.
+  // El navegador puede quitarle la tarjeta gráfica a una página en segundo plano. Se carga de nuevo; el enlace guarda la vista.
+  mapa.on('webglcontextrestored', () => {
+    if (Date.now() - Number(sessionStorage.getItem('recarga')) < 20000) return
+    sessionStorage.setItem('recarga', String(Date.now())); location.reload()
+  })
   if (innerWidth <= 760 || innerHeight <= 500) mapa.once('load', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
   mapa.addControl(new Navegacion(!matchMedia('(pointer: coarse)').matches), 'top-right')
   const ciudad = new Ciudad(area, datos, () => { document.documentElement.dataset.listo = '1' }), ficha = new Ficha(mapa, ciudad)

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "los-arcangeles",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Los Arcángeles",
+  "center": [
+    -100.34235,
+    25.6604
+  ],
+  "height_m": 127.7,
+  "height_source": "https://www.skyscrapercenter.com/building/los-arcangeles-torre-iii/39673",
+  "panels": {
+    "0": "ventana",
+    "1": "oscuro",
+    "2": "concreto",
+    "3": "cantera",
+    "4": "vidrio-claro",
+    "5": "blanco",
+    "6": "aplanado",
+    "7": "azotea"
+  }
+}

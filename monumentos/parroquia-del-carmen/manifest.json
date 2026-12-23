@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "parroquia-del-carmen",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Parroquia de Nuestra Señora del Carmen",
+  "center": [
+    -100.3613,
+    25.6748
+  ],
+  "height_m": 22,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "piedra",
+    "1": "cantera",
+    "2": "concreto",
+    "3": "teja",
+    "4": "ventana",
+    "5": "mosaico",
+    "6": "madera",
+    "7": "azotea"
+  }
+}

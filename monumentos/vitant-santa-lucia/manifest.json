@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "vitant-santa-lucia",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Vitant Santa Lucía (antes La Capital)",
+  "center": [
+    -100.3001,
+    25.6729
+  ],
+  "height_m": 96,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "muro",
+    "2": "ventana",
+    "3": "piedra",
+    "4": "madera",
+    "5": "vidrio",
+    "6": "azotea",
+    "7": "sombra"
+  }
+}

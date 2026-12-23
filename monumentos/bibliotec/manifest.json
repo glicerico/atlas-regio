@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "bibliotec",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "BiblioTEC, Tecnológico de Monterrey",
+  "center": [
+    -100.2899,
+    25.6504
+  ],
+  "height_m": 30,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "vidrio-claro",
+    "1": "vidrio",
+    "2": "metal",
+    "3": "piedra",
+    "4": "blanco",
+    "5": "madera",
+    "6": "azotea",
+    "7": "concreto"
+  }
+}

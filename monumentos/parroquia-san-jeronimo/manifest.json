@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "parroquia-san-jeronimo",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Parroquia de San Jerónimo",
+  "center": [
+    -100.3693,
+    25.6868
+  ],
+  "height_m": 18,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "aplanado",
+    "1": "blanco",
+    "2": "piedra",
+    "3": "sombra",
+    "4": "vitral",
+    "5": "metal",
+    "6": "ventana",
+    "7": "azotea"
+  }
+}

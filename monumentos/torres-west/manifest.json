@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "torres-west",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torres West",
+  "center": [
+    -100.44228,
+    25.65975
+  ],
+  "height_m": 97,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "lamina",
+    "1": "blanco",
+    "2": "ventana",
+    "3": "metal",
+    "4": "concreto",
+    "5": "azotea",
+    "6": "vidrio-claro",
+    "7": "aplanado-verde"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "las-fridas",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Las Fridas",
+  "center": [
+    -100.37685,
+    25.67107
+  ],
+  "height_m": 113.4,
+  "height_source": "https://skyscraperpage.com/b107399",
+  "panels": {
+    "0": "aplanado",
+    "1": "aplanado-gris",
+    "2": "ventana",
+    "3": "vidrio-oscuro",
+    "4": "vidrio-claro",
+    "5": "azotea",
+    "6": "azotea-deck",
+    "7": "vidrio-alberca"
+  }
+}

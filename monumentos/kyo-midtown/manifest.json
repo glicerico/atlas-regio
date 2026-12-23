@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "kyo-midtown",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Kyo Midtown",
+  "center": [
+    -100.3236,
+    25.66814
+  ],
+  "height_m": 71,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "blanco",
+    "1": "muro-oliva",
+    "2": "vidrio",
+    "3": "muro-salmon",
+    "4": "concreto",
+    "5": "sombra",
+    "6": "azotea"
+  }
+}

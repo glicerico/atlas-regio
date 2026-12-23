@@ -22,33 +22,84 @@ vec3 conBruma(vec3 c) {
   vec3 b = mix(uBruma, uHorizonte, .35) + uColorSol * pow(max(dot(v, uSol), 0.), 8.) * .12;
   return mix(c, b, 1. - exp(-pow(d, 1.35)));
 }`
+/** Posición sobre el muro; viaja en 1/32 de metro (ver trabajador.ts). */
+export const MURO = `attribute vec3 aMuro32;
+#define aMuro (aMuro32 / 32.)
+`
+// El dibujo de cada fachada sale del tipo (vDatos.x) y del uso (vDatos.z = parte + 4 * uso; ver edificio.ts).
 const FACHADA = /* glsl */ `
 varying vec3 vMuro; varying vec4 vDatos, vTema; uniform float uTema;
 float vidrio = 0., prendida = 0.;
+float hueco(vec2 f, vec4 m, vec2 w) { vec2 a = smoothstep(m.xz - w, m.xz + w, f) * (1. - smoothstep(m.yw - w, m.yw + w, f)); return a.x * a.y; }
 void fachada(inout vec3 c) {
-  float tipo = vDatos.x, s = vDatos.y / 255., v = vMuro.y;
+  float tipo = vDatos.x, s = vDatos.y / 255., v = vMuro.y, L = vMuro.z, alto = vDatos.w, claro = uTema > .5 ? .3 : 1.;
+  int uso = int(vDatos.z * .25 + .02); float parte = vDatos.z - 4. * float(uso);
   if (uTema > .5) c = mix(mix(c, vec3(.70, .69, .66), .75), vTema.rgb, vTema.a);
-  if (vDatos.z > .5) { // azotea
+  if (parte > .5) {
+    if (parte > 2.5) return; // liso
     c *= .96 + .06 * azar(floor(vMuro.xz * .22));
+    if (tipo > 2.5 && parte < 1.5 && (uso == 0 || uso == 8)) { // lámina acanalada con tiras de tragaluz
+      float w = fwidth(vMuro.x), x = fract(vMuro.x / 9. + s);
+      c *= 1. - .13 * (1. - smoothstep(.25, .8, w)) * step(.5, fract(vMuro.x));
+      if (s > .35) c = mix(c, vec3(.80, .85, .84), .5 * claro * smoothstep(.06 + w * .1, .06 - w * .1, abs(x - .5)) * step(.12, fract(vMuro.z * .04 + s)));
+    }
     if (uTema < .5) c *= vec3(1.14, 1.19, 1.08); // con el sol bajo los techos sólo reciben la luz azul del cielo
     return;
   }
-  bool torre = tipo > 1.5 && tipo < 2.5, cristal = torre && s < .62;
-  vec2 lado = tipo < .5 ? vec2(4.4, 3.) : tipo < 1.5 ? vec2(3.6, 3.3) : torre ? (cristal ? vec2(2.4, 3.8) : vec2(4., 3.4)) : vec2(7., 40.);
-  vec2 q = vec2(vMuro.x / vMuro.z * max(1., floor(vMuro.z / lado.x)), v / lado.y), id = floor(q), f = fract(q), w = fwidth(q);
-  float cerca = 1. - smoothstep(.22, .75, max(w.x, w.y));
-  vec4 m = tipo < .5 ? vec4(.3, .72, .34, .78) : tipo < 1.5 ? vec4(.16, .84, .3, .82) : cristal ? vec4(.035, .965, .13, 1.) : vec4(.1, .9, .24, .92);
-  vec2 a = smoothstep(m.xz - w, m.xz + w, f) * (1. - smoothstep(m.yw - w, m.yw + w, f));
-  float marco = a.x * a.y, medio = (m.y - m.x) * (m.w - m.z), r = azar(id + s * 91.);
-  if (tipo < .5) { marco *= step(.42, r); medio *= .58; }
-  if (tipo > 2.5) { marco = 0.; medio = 0.; c *= 1. - .05 * cerca * step(.93, fract(vMuro.x / 7.)); }
+  bool casa = tipo < .5 || uso == 12, torre = tipo > 1.5 && tipo < 2.5, nave = tipo > 2.5 || uso == 9;
+  bool cristal = torre && s < (uso == 3 ? .8 : uso == 1 ? .16 : uso == 4 || uso == 6 ? .3 : .5);
+  // Módulo de fachada en metros; hueco (izquierda, derecha, abajo, arriba) en fracción del módulo; peso del vidrio.
+  vec2 lado = casa ? vec2(uso == 12 ? 3.2 : 4.4, 3.) : torre ? (cristal ? vec2(2.4, 3.8) : vec2(4., 3.4)) : nave ? vec2(8., 1e3) : vec2(3.6, 3.3);
+  vec4 m = casa ? vec4(.3, .72, .34, .78) : torre ? (cristal ? vec4(.035, .965, .13, 1.) : vec4(.1, .9, .24, .92)) : vec4(.16, .84, .3, .82);
+  float peso = casa ? .62 : torre ? .93 : .7;
+  bool corrida = false, balcon = false, calle = false;
+  if (!cristal && !nave) {
+    if (uso == 1) { balcon = !casa; if (balcon) { lado = vec2(5.4, 3.15); m = vec4(.08, .92, .1, .84); peso = .82; } }
+    else if (uso == 3) { corrida = true; lado = vec2(2.8, 3.7); m = vec4(.02, .98, .32, .84); peso = .9; }
+    else if (uso == 4) { lado = vec2(3.5, 3.15); m = vec4(.2, .8, .26, .84); peso = .85; }
+    else if (uso == 5) { corrida = true; lado = vec2(3.4, 3.3); m = vec4(.05, .95, .4, .84); peso = .72; }
+    else if (uso == 6) { corrida = true; lado = vec2(2.2, 3.9); m = vec4(.02, .98, .38, .8); peso = .82; }
+  }
+  if (uso == 7) { lado = vec2(4.6, 1e3); m = vec4(.36, .64, 0., 0.); }
+  if (uso == 2 && v < 2.7) { calle = true; lado = vec2(3.4, 2.7); m = vec4(.05, .95, .03, .97); peso = .85; corrida = true; }
+  float n = max(1., floor(L / lado.x));
+  vec2 q = vec2(vMuro.x / L * n, v / lado.y), id = floor(q), f = fract(q), w = fwidth(q);
+  float cerca = 1. - smoothstep(.22, .75, max(w.x, w.y)), r = azar(id + s * 91.), marco = 0., medio = 0.;
+  vec3 tono = cristal ? mix(vec3(.05, .17, .29), vec3(.13, .33, .40), fract(s * 1.6 + .1)) : vec3(.20, .245, .27);
+  if (uso == 7) { // ventanas altas de arco
+    float x = abs(f.x - .5) * L / n, y1 = alto * .56, arco = sqrt(max(.49 - x * x, 0.));
+    marco = step(alto * .2, v) * smoothstep(.05, -.05, v - y1 - arco) * smoothstep(.75, .65, x) * step(3., L); medio = marco; tono = mix(vec3(.16, .2, .3), vec3(.32, .2, .14), r); peso = .85; cerca = max(cerca, .5);
+  } else if (nave && !calle) { // muros ciegos; en las naves, portones de carga
+    c *= 1. - .07 * cerca * step(.5, fract(vMuro.x * .9));
+    c *= 1. - .14 * smoothstep(1.3, 1.2, v);
+    if (uso == 8 && L > 14. && r > .35) { float p = hueco(vec2(f.x, v), vec4(.26, .74, -1., 4.3), vec2(w.x, .04)); c = mix(c, vec3(.36, .38, .4) * (.92 + .08 * step(.5, fract(v * 2.))), .85 * claro * p * cerca); }
+    else if (uso == 9 && L > 20. && r > .6 && v < 4.2) { marco = hueco(vec2(f.x, v / 4.2), vec4(.04, .96, 0., .94), vec2(w.x, .02)); medio = marco; peso = .85; }
+    if (uso == 0 || uso == 8) { marco = max(marco, step(alto - 2.4, v) * step(v, alto - 1.4) * .5 * step(.4, s)); medio = marco; }
+  } else if (uso == 11) { // estacionamiento: pisos abiertos
+    float a = smoothstep(.34 - w.y, .34 + w.y, f.y) * smoothstep(.96 + w.y, .96 - w.y, f.y); c = mix(c, vec3(.1, .1, .11), .82 * claro * mix(.55, a, cerca));
+  } else {
+    marco = hueco(f, m, w); medio = (m.y - m.x) * (m.w - m.z);
+    if (casa) {
+      if (v < 3. && (uso < 2 || uso == 12) && azar(vec2(s * 57., id.x)) > .58) { // portón o puerta
+        float p = hueco(f, vec4(.1, .9, -1., .78), w); vec3 o = s * 11. - floor(s * 11.) > .5 ? vec3(.17, .11, .07) : r > .5 ? vec3(.5, .5, .48) : vec3(.07, .07, .075);
+        c = mix(c, o * (.9 + .1 * step(.5, fract(vMuro.x * 3.))), .8 * claro * p * cerca); marco = 0.;
+      } else marco *= step(.36, r);
+      medio *= .58;
+    }
+    if (!cristal && !calle && cerca > 0.) c = mix(c, min(c * 1.3 + .05, vec3(.93)), claro * cerca * .75 * max(hueco(f, m + vec4(-.035, .035, -.045, .03), w) - marco, 0.) * (casa ? step(.36, r) : 1.)); // marco claro
+    if (corrida) medio = min(1., medio * 1.05);
+  }
   float ventana = mix(medio, marco, cerca) * step(.2, v);
-  vec3 tono = cristal ? mix(vec3(.05, .17, .29), vec3(.13, .33, .40), s * 1.6) : vec3(.20, .245, .27);
+  if (balcon) { // barandal y losa
+    float baja = smoothstep(.44 + w.y, .44 - w.y, f.y) * marco * cerca; tono = mix(tono, r > .3 ? vec3(.40, .47, .5) : c * .85, .75 * baja);
+    c *= 1. + .12 * cerca * claro * smoothstep(.08 + w.y, .08 - w.y, f.y);
+  }
+  if (uso == 5 && v < 1.15) c = mix(c, s < .33 ? vec3(.16, .3, .42) : s < .66 ? vec3(.42, .16, .12) : vec3(.2, .34, .24), .6 * claro); // guardapolvo
   tono *= mix(1., .72 + .56 * r, cerca);
-  float claro = uTema > .5 ? .3 : 1.;
-  c = mix(c, tono, claro * ventana * (tipo < .5 ? .62 : tipo < 1.5 ? .7 : .93));
-  vidrio = claro * ventana * (cristal ? 1. : torre ? .55 : .3);
-  prendida = ventana * mix(.15, step(.7, azar(id * 1.7 + s * 37.)), cerca);
+  c = mix(c, tono, claro * ventana * peso);
+  vidrio = claro * ventana * (cristal ? 1. : torre || corrida ? .55 : .3);
+  float prende = calle ? step(.25, r) : nave ? .5 : step(.7, azar((corrida ? floor(id / vec2(3., 1.)) : id) * 1.7 + s * 37.));
+  prendida = ventana * mix(calle ? .6 : .15, prende, cerca);
   c *= mix(.7, 1., smoothstep(-1., 10., v)); // oscurece junto al suelo
 }`
 
@@ -85,7 +136,7 @@ const REFLEJO = /* glsl */ `
   outgoingLight += vec3(1., .72, .38) * prendida * uNoche * .85;`
 
 export const edificios = preparar(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), {
-  clave: 'edificios', atributos: `attribute vec3 aMuro; attribute vec4 aDatos; attribute float aManzana; varying vec3 vMuro; varying vec4 vDatos, vTema;
+  clave: 'edificios', atributos: `${MURO} attribute vec4 aDatos; attribute float aManzana; varying vec3 vMuro; varying vec4 vDatos, vTema;
     uniform float uTema, uCortes[4]; uniform vec3 uRampa[5]; uniform sampler2D uTabla;`,
   vertice: `vMuro = aMuro; vDatos = aDatos; vTema = vec4(0.);
     if (uTema > .5 && uTema < 1.5) { int m = int(aManzana + .5); vTema = texelFetch(uTabla, ivec2(m % 64, m / 64), 0); }

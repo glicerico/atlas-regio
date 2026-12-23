@@ -2,7 +2,7 @@
 
 **[Abrir el mapa](https://atlas-monterrey.com/)**
 
-Monterrey en 3D: edificios, árboles, cerros y sombras a cada hora. Es un prototipo: cubre la zona metropolitana, de García a Juárez y de Escobedo a la Carretera Nacional, con más de un millón de edificios en 3D y 84 monumentos modelados a mano.
+Monterrey en 3D: edificios, árboles, cerros y sombras a cada hora. Es un prototipo: cubre la zona metropolitana, de García a Juárez y de Escobedo a la Carretera Nacional, con más de un millón de edificios en 3D, 84 monumentos y otros 58 edificios conocidos modelados a mano.
 
 ## Verlo en tu computadora
 
@@ -20,7 +20,7 @@ Antes de preparar los datos, guarda el [extracto de México de Geofabrik](https:
 
 ## Buscador
 
-El botón **Buscar** encuentra monumentos, municipios, cerros, cañones, colonias, calles, parques, plazas, centros de eventos, hospitales, universidades y estaciones del metro. Los apodos de los lugares más conocidos están en `CONOCIDOS`, en `pipeline/lugares.py`; para rehacer únicamente este índice: `uv run construir.py monterrey lugares`. Los nombres salen de OpenStreetMap: si falta tu colonia o está mal escrita, corrígela ahí y aparecerá cuando se rehagan los datos.
+El botón **Buscar** encuentra monumentos, otros edificios modelados, municipios, cerros, cañones, colonias, calles, parques, plazas, centros de eventos, hospitales, universidades y estaciones del metro. Los apodos de los lugares más conocidos están en `CONOCIDOS`, en `pipeline/lugares.py`; para rehacer únicamente este índice: `uv run construir.py monterrey lugares`. Los nombres salen de OpenStreetMap: si falta tu colonia o está mal escrita, corrígela ahí y aparecerá cuando se rehagan los datos.
 
 ## Recorrido y paseo
 
@@ -49,7 +49,9 @@ No hay capa de rutas de camión: la fuente abierta sólo tiene fragmentos. Tampo
 ## Qué es dato y qué es dibujo
 
 - Datos: huella y altura de cada edificio, árboles, calles, relieve y posición del sol.
-- Dibujo: colores de los muros, ventanas, equipos de azotea y luces de noche. No describen el edificio real.
+- El uso de cada edificio (casa, departamentos, local, oficina, escuela, hospital, iglesia, nave industrial, supermercado o gasolinera) sale de OpenStreetMap y del DENUE y sólo decide su aspecto. El DENUE ubica cada negocio con un punto, a veces en la banqueta: se asigna al edificio más próximo y puede fallar.
+- Dibujo: colores de los muros, ventanas, puertas, balcones, remates, techos de dos aguas, cruces, tinacos, equipos de azotea, letreros y luces de noche. No describen el edificio real. Las franjas de colores de algunas cadenas indican que ahí está registrada una sucursal; no llevan logotipos y no implican relación con las marcas.
+- Las fuentes traen muchas hileras de casas unidas en una sola huella. Donde el censo registra habitantes, se dibujan divididas en casas de unos 7 m de frente: el número de casas y sus colores son aproximados.
 - El color de los techos sale de una imagen Sentinel-2 de agosto de 2026 (10 m por pixel), ajustada a la paleta del mapa: en naves y edificios grandes se toma del propio techo; en las casas es aproximado, porque cada pixel mezcla techo, patio y calle.
 - A lo lejos, los edificios grandes se dibujan como cajas simples y las casas se desvanecen.
 - Los empleos son estimaciones a partir del rango de personal que publica el DENUE.
@@ -57,20 +59,20 @@ No hay capa de rutas de camión: la fuente abierta sólo tiene fragmentos. Tampo
 - El ancho del canal Santa Lucía es aproximado: OpenStreetMap sólo tiene su eje.
 - Los senderos son los que registra la comunidad de OpenStreetMap; pueden faltar o estar cerrados. La subida se calcula con el relieve y es aproximada.
 - Las capas de inundación y laderas son informativas y no sustituyen un estudio del terreno.
-- Las alturas de edificios son registros abiertos o estimaciones satelitales de 2023. Donde no hay ninguna de las dos (alrededor de 12% de los edificios) se supone una altura de 4.5 o 7 m según su tamaño.
+- Las alturas de edificios son registros abiertos o estimaciones satelitales de 2023. El satélite a veces le da a un anexo chico la altura de la torre vecina: esos casos se limitan según el tamaño de su huella. Si el registro tiene pocos pisos y el satélite ya mide una torre, se usa el satélite. Las correcciones a mano están en `alturas`, en `areas/monterrey.json`. Donde no hay ninguna de las dos (alrededor de 12% de los edificios) se supone una altura de 4.5 o 7 m según su tamaño.
 - Sólo se dibujan árboles a menos de 220 m de un edificio; el monte de la sierra se ve en la imagen de satélite.
 - En los cerros junto a la ciudad, el color y lo tupido del monte salen de la imagen de satélite (10 m); las matas son una textura generada.
 - El relieve original trae montículos falsos donde hay edificios. En la parte plana de la ciudad está alisado, y bajo cada monumento, emparejado; cerros, laderas y cauces de los ríos se conservan. Es una aproximación, no un levantamiento.
 
 ## Alturas de los monumentos
 
-Los modelos son geometría propia, hecha con código en `monumentos/<id>/modelo.mjs` a partir de huellas de OpenStreetMap y Overture y de fotografías de referencia; no usan texturas ni fotos. Son versiones simplificadas.
+Los modelos son geometría propia, hecha con código en `monumentos/<id>/modelo.mjs` a partir de huellas de OpenStreetMap y Overture y de fotografías de referencia; no usan texturas ni fotos. Son versiones simplificadas. Los que llevan `lista: false` no salen en el menú de monumentos, pero se pueden buscar por nombre y tocar en el mapa. Cuando la altura no está publicada se estima con pisos, fotos y satélite, y la ficha dice «aprox.».
 
 Cuando no encontramos una altura publicada, la estimamos con la medición satelital de Google Open Buildings y las proporciones de las fotos. **Esas cifras no son mediciones**; en el mapa aparecen con "aprox.". Si conoces una fuente, abre un reporte.
 
 | Monumento | Altura del modelo | Origen |
 |---|---|---|
-| Torre Rise (en construcción) (en construcción) | 412 m | [Publicada](https://sintesis.mx/2026/11/03/cemex-ancore-concluyen-colado-torre-rise-monterrey/) |
+| Torre Rise (en construcción) | 412 m | [Publicada](https://sintesis.mx/2026/11/03/cemex-ancore-concluyen-colado-torre-rise-monterrey/) |
 | Torres Obispado (T.Op) | 305.3 m | [Publicada](https://www.skyscrapercenter.com/building/top-torre-1/24089) |
 | Torre KOI | 279.1 m | [Publicada](https://www.skyscrapercenter.com/building/torre-koi/13057) |
 | Safi Metropolitan | 233 m | [Publicada](https://www.skyscrapercenter.com/building/hotel-safi-metropolitan/17623) |
@@ -154,6 +156,69 @@ Cuando no encontramos una altura publicada, la estimamos con la medición sateli
 | Capilla de los Dulces Nombres | 10.8 m | Estimación propia |
 | Pabellón La Carreta | 5.4 m | Estimación propia |
 | Puente La Purísima | 4.4 m | Estimación propia |
+
+### Otros edificios modelados
+
+| Edificio | Altura del modelo | Origen |
+|---|---|---|
+| Santamaria Torre 6 | 189 m | [Publicada](https://corporativosantamaria.mx/torre6/) |
+| Torre LoLa | 184 m | [Publicada](https://www.skyscrapercenter.com/building/lola/33468) |
+| Torre Sofía | 158 m | [Publicada](https://www.skyscrapercenter.com/building/torre-sofia/25617) |
+| Hélice | 150 m | [Publicada](https://www.skyscrapercenter.com/building/helice/39651) |
+| Torre Malva | 135 m | [Publicada](https://www.skyscrapercenter.com/building/torre-malva/42199) |
+| Arboleda (La Nube y torres vecinas) | 132 m | [Publicada](https://www.skyscrapercenter.com/building/la-nube/42188) |
+| Torre Lovft | 131.6 m | [Publicada](https://www.skyscrapercenter.com/building/lovft/15302) |
+| Hospital Ángeles Valle Oriente | 131 m | [Publicada](https://skyscraperpage.com/b118350) |
+| Puntacero | 128.5 m | [Publicada](https://www.skyscrapercenter.com/building/puntacero/42195) |
+| Los Arcángeles | 127.7 m | [Publicada](https://www.skyscrapercenter.com/building/los-arcangeles-torre-iii/39673) |
+| Micrópolis | 120 m | [Publicada](https://www.skyscrapercenter.com/building/micropolis/41746) |
+| Oficinas en el Parque | 115 m | [Publicada](https://www.skyscrapercenter.com/building/oficinas-en-el-parque-torre-ii/4868) |
+| Barrio W | 114.1 m | [Publicada](https://www.skyscrapercenter.com/building/barrio-w-torre-w/39678) |
+| Las Fridas | 113.4 m | [Publicada](https://skyscraperpage.com/b107399) |
+| Semillero Purísima | 110 m | [Publicada](https://www.skyscrapercenter.com/building/semillero-purisima/39672) |
+| Alterna | 105 m | [Publicada](https://www.skyscrapercenter.com/building/alterna/42193) |
+| LIU West | 104 m | [Publicada](https://www.skyscrapercenter.com/building/liu-west/39629) |
+| Citica | 95 m | [Publicada](https://arquitecturaviva.com/obras/complejo-citica-monterrey) |
+| Residencias Condotec | 90 m | [Publicada](https://skyscraperpage.com/b118622/monterrey-nuevo-leon/residencias-condotec) |
+| Torre BH Lifework | 133 m | Estimación propia: pisos y foto aérea |
+| El Árbol | 132 m | Estimación propia: 36 pisos |
+| Torres Foresta, Pietra y Fiori (Sonoma) | 118.5 m | Estimación propia: pisos y foto aérea |
+| Torres Vento y Alberi (Sonoma) | 104 m | Estimación propia: foto aérea |
+| Torre IN | 100 m | Estimación propia: pisos y foto aérea |
+| Trébol Park | 99.1 m | Estimación propia: planos a escala publicados |
+| Boreal | 98 m | Estimación propia: satélite |
+| Torre BH | 97 m | Estimación propia: satélite y pisos |
+| Torres West | 97 m | Estimación propia: satélite y pisos |
+| Vitant Santa Lucía (antes La Capital) | 96 m | Estimación propia: satélite y pisos |
+| Torre Connexity | 95 m | Estimación propia: 25 pisos y foto aérea |
+| Héroes 47 | 93 m | Estimación propia: 27 niveles y fotos |
+| Torre Miravalle | 91.5 m | Estimación propia: satélite y pisos |
+| Torre Sienna | 88 m | Estimación propia: satélite y pisos |
+| Las Huastecas | 85 m | Estimación propia: satélite y pisos |
+| Las Residencias | 84 m | Estimación propia: satélite y pisos |
+| Plaza Fiesta San Agustín y Fashion Drive | 84 m | Estimación propia: satélite y pisos |
+| Historicah | 82.2 m | Estimación propia: satélite y pisos |
+| Jardín Secreto | 82 m | Estimación propia: satélite y pisos |
+| Galerías Valle Oriente | 76 m | Estimación propia: satélite |
+| Fiesta Inn Monterrey Tecnológico | 75 m | Estimación propia: foto y pisos |
+| CEDES, Tecnológico de Monterrey | 74 m | Estimación propia: fotos, en proporción con el hotel vecino; error cercano a 6 m |
+| Kyo Midtown | 71 m | Estimación propia: satélite y pisos |
+| El Semillero | 69.5 m | Estimación propia: satélite y pisos |
+| Corporativo H-E-B | 59 m | Estimación propia: satélite y pisos |
+| Wyndham Monterrey Ambassador Centro (Hotel Ambassador) | 52 m | Estimación propia: satélite y pisos |
+| Hospital Christus Muguerza Alta Especialidad | 47 m | Estimación propia: satélite y pisos |
+| Hospital de Ginecobstetricia No. 23 del IMSS | 45 m | Estimación propia: satélite y pisos |
+| Hospital de Traumatología y Ortopedia No. 21 del IMSS | 43.5 m | Estimación propia: satélite y pisos |
+| Templos de Nuestra Señora de los Dolores y del Perpetuo Socorro | 43.4 m | Estimación propia: fotos y satélite |
+| Hospital San José | 39.5 m | Estimación propia: satélite y pisos |
+| BiblioTEC, Tecnológico de Monterrey | 30 m | Estimación propia: planos publicados y foto |
+| Parroquia de Nuestra Señora Reina de los Ángeles | 30 m | Estimación propia: fotos y satélite |
+| Estación Cuauhtémoc del Metro | 24.6 m | Estimación propia: satélite y fotos |
+| Parroquia de Nuestra Señora del Carmen | 22 m | Estimación propia: fotos y satélite |
+| Domo Care | 19.4 m | Estimación propia: satélite, sombras y fotos |
+| Expo Guadalupe | 18.6 m | Estimación propia: satélite y sombras |
+| Parroquia de San Jerónimo | 18 m | Estimación propia: fotos y satélite |
+| Palacio Municipal de Guadalupe | 14.6 m | Estimación propia: satélite y fotos |
 
 La Torre Rise está en obra: el modelo muestra la estructura de 412 m reportada en noviembre de 2026. Con la antena medirá 484 m. La altura del Arco de la Independencia suma 19 m del arco y unos 6 m de la escultura. Las de la Rectoría de la UANL y el Edificio Latino incluyen su antena.
 

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "christus-muguerza",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Hospital Christus Muguerza Alta Especialidad",
+  "center": [
+    -100.34837,
+    25.67321
+  ],
+  "height_m": 47,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "blanco",
+    "1": "cantera",
+    "2": "concreto",
+    "3": "ventana",
+    "4": "azotea",
+    "5": "luz",
+    "6": "vidrio",
+    "7": "metal"
+  }
+}

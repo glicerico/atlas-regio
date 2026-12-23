@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "el-arbol",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "El Árbol",
+  "center": [
+    -100.35481,
+    25.64707
+  ],
+  "height_m": 132,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "vidrio",
+    "1": "concreto-claro",
+    "2": "blanco",
+    "3": "azotea",
+    "4": "sombra",
+    "5": "metal-bronce",
+    "6": "pasto"
+  }
+}

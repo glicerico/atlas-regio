@@ -44,7 +44,7 @@ def _tesela(entrada):
         claves, valores = list(capa.keys), [x.int_value or x.uint_value or x.sint_value for x in capa.values]
         for f in capa.features:
             v = {claves[a]: valores[b] for a, b in zip(f.tags[::2], f.tags[1::2])}
-            if not v["t"]:  # el tipo 0 son casas: de lejos no se distinguen
+            if not v["t"] or v.get("u") == 10:  # el tipo 0 son casas: de lejos no se distinguen; el uso 10, techumbres abiertas
                 continue
             p = _contorno(f.geometry)
             if len(p) < 3:
@@ -63,7 +63,7 @@ def _tesela(entrada):
             raiz = lambda m: round(min(255, np.sqrt(m * 128)))  # hasta 508 m, con más detalle en lo chico
             con_signo = lambda m: int(np.clip(round(np.sign(m) * np.sqrt(abs(m) * 64)), -127, 127))
             sale.append((p[0][0] + 8192, p[0][1] + 8192, con_signo(cx * u), con_signo(cy * u), raiz(la * k * u), raiz(lb * k * u),
-                         round(giro / (np.pi / 2) * 255), v["t"], v["h"], v["z"], v["m"] + 1, v["c"]))
+                         round(giro / (np.pi / 2) * 255), v["t"], v["h"], v["z"], v["m"] + 1, v["c"], v.get("u", 0)))
     return tx, ty, sorted(sale)
 
 
@@ -79,7 +79,7 @@ def procesar(area):
         c = filas[:, i]
         assert 0 <= c.min() and c.max() < 65536, f"columna {i} fuera de rango"
         partes += [(c & 255).astype("u1").tobytes(), (c >> 8).astype("u1").tobytes()]
-    partes += [filas[:, i].astype("i1" if i < 4 else "u1").tobytes() for i in (*range(2, 8), 11)]
+    partes += [filas[:, i].astype("i1" if i < 4 else "u1").tobytes() for i in (*range(2, 8), 11, 12)]
     salida = gzip.compress(b"".join(partes), 9, mtime=0)
     (area.salida / "lejos.bin").write_bytes(salida)
     return {"edificios": len(filas), "teselas": len(teselas), "KB": round(len(salida) / 1000)}

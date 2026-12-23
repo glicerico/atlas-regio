@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "semillero-purisima",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Semillero Purísima",
+  "center": [
+    -100.32511,
+    25.67063
+  ],
+  "height_m": 110,
+  "height_source": "https://www.skyscrapercenter.com/building/semillero-purisima/39672",
+  "panels": {
+    "0": "concreto",
+    "1": "vidrio-verde",
+    "2": "vidrio",
+    "3": "madera",
+    "4": "blanco",
+    "5": "lamina",
+    "6": "azotea",
+    "7": "sombra"
+  }
+}

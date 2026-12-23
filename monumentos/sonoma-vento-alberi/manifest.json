@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "sonoma-vento-alberi",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torres Vento y Alberi (Sonoma)",
+  "center": [
+    -100.304714,
+    25.618149
+  ],
+  "height_m": 104,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "aplanado",
+    "2": "blanco",
+    "3": "vidrio",
+    "4": "vidrio2",
+    "5": "sombra",
+    "6": "piedra",
+    "7": "azotea"
+  }
+}

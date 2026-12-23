@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "sonoma-foresta-pietra-fiori",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torres Foresta, Pietra y Fiori (Sonoma)",
+  "center": [
+    -100.3064,
+    25.6164
+  ],
+  "height_m": 118.5,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "concreto",
+    "1": "blanco",
+    "2": "aplanado",
+    "3": "vidrio",
+    "4": "vidrio-claro",
+    "5": "lamina",
+    "6": "cantera",
+    "7": "azotea"
+  }
+}

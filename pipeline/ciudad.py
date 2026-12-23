@@ -10,11 +10,13 @@ import numpy as np
 import shapely
 from pmtiles.tile import Compression, TileType
 
+from alturas import corregir
 from arboles import arboles_utm
 from comun import A_MERC, A_UTM, CACHE, DE_UTM, R, RAIZ, escribir_pmtiles, transform
 from edificios import edificios_utm
 from techos import colores
 from terreno import elevacion
+from usos import usos
 
 Z = 15
 LADO = 2 * R / 2**Z
@@ -30,7 +32,8 @@ def _codificar(x):
 
 def procesar(area):
     monumentos = json.loads((RAIZ / "web/public/monumentos/indice.json").read_text())
-    geoms, alturas, _ = edificios_utm(area)
+    geoms, alturas, origen = edificios_utm(area)
+    alturas, corregidas = corregir(area, geoms, alturas, origen)
     indice = shapely.STRtree(geoms)
     quitar, sin_arboles = np.zeros(len(geoms), bool), []
     for m in monumentos:
@@ -57,6 +60,8 @@ def procesar(area):
     manzana = np.full(len(geoms), -1)
     manzana[i] = j
     paleta, color = colores(area, geoms, manzana)
+    densidad = np.array([v or 0 for v in json.loads((area.salida / "manzana-densidad.json").read_text())] + [0], float)
+    uso, marca = usos(area, geoms, alturas, densidad[manzana])  # -1, sin manzana, toma el cero del final
 
     arboles = arboles_utm(area, geoms)
     arboles = arboles[~shapely.contains_xy(shapely.union_all(sin_arboles), arboles[:, 0], arboles[:, 1])]
@@ -68,8 +73,9 @@ def procesar(area):
         area_m2, h = areas[i], alturas[i] + medio[i] - bajo[i]
         # Tipo sólo para el aspecto: 0 casa, 1 edificio medio, 2 torre, 3 nave o plaza comercial.
         tipo = 2 if h > 38 else 3 if area_m2 > 1800 and h < 16 else 1 if h > 10.5 or area_m2 > 700 else 0
-        teselas.setdefault(cual(*centros[i]), {"edificios": [], "arboles": []})["edificios"].append(
-            {"geometry": g, "properties": {"h": round(h * 10), "z": round(bajo[i] * 10), "t": tipo, "m": int(manzana[i]), "c": int(color[i])}})
+        p = {"h": round(h * 10), "z": round(bajo[i] * 10), "t": tipo, "m": int(manzana[i]), "c": int(color[i])}
+        p |= {k: int(v[i]) for k, v in (("u", uso), ("k", marca)) if v[i]}
+        teselas.setdefault(cual(*centros[i]), {"edificios": [], "arboles": []})["edificios"].append({"geometry": g, "properties": p})
     lon, lat = DE_UTM(arboles[:, 0], arboles[:, 1])
     mx, my = A_MERC(lon, lat)
     suelo = elevacion(area.ciudad, lon, lat)
@@ -81,5 +87,5 @@ def procesar(area):
     escribir_pmtiles(area.salida / "ciudad.pmtiles", salen, TileType.MVT, Compression.GZIP, area.ciudad, Z, Z,
                      {"vector_layers": [{"id": "edificios", "fields": {}}, {"id": "arboles", "fields": {}}], "techos": paleta})
     area.guardar("area.json", {**area.config, "monumentos": monumentos, "teselas": sorted(k for k, *_ in ((t[0][1:],) for t in salen))})
-    return {"teselas": len(salen), "edificios": len(geoms), "quitados": int(quitar.sum()), "arboles": len(arboles),
+    return {"teselas": len(salen), "edificios": len(geoms), "quitados": int(quitar.sum()), "con uso": int((uso > 0).sum()), "alturas corregidas": corregidas, "arboles": len(arboles),
             "MB": round(sum(len(d) for _, d in salen) / 1e6, 1), "bases": {m["id"]: m["base"] for m in monumentos}}

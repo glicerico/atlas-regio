@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "micropolis",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Micrópolis",
+  "center": [
+    -100.28257,
+    25.634
+  ],
+  "height_m": 120,
+  "height_source": "https://www.skyscrapercenter.com/building/micropolis/41746",
+  "panels": {
+    "0": "concreto",
+    "1": "lamina",
+    "2": "sombra",
+    "3": "vidrio",
+    "4": "vidrio-claro",
+    "5": "blanco",
+    "6": "madera",
+    "7": "azotea"
+  }
+}

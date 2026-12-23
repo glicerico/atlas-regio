@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "puntacero",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Puntacero",
+  "center": [
+    -100.29039,
+    25.67649
+  ],
+  "height_m": 128.5,
+  "height_source": "https://www.skyscrapercenter.com/building/puntacero/42195",
+  "panels": {
+    "0": "metal",
+    "1": "aplanado",
+    "2": "blanco",
+    "3": "piedra",
+    "4": "vidrio",
+    "5": "ventana",
+    "6": "luz",
+    "7": "azotea"
+  }
+}

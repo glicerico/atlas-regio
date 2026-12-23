@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "jardin-secreto",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Jardín Secreto",
+  "center": [
+    -100.441,
+    25.6606
+  ],
+  "height_m": 82,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "vidrio",
+    "1": "vidrio-claro",
+    "2": "concreto",
+    "3": "aplanado",
+    "4": "metal",
+    "5": "sombra",
+    "6": "madera",
+    "7": "azotea"
+  }
+}

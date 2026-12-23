@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Buscador: sin texto muestra los monumentos por categoría; al escribir, también cerros, colonias, calles, parques y servicios.
+// Buscador: sin texto muestra los monumentos por categoría; al escribir, también otros edificios modelados, cerros, colonias, calles, parques y servicios.
 import { LngLat, Popup, type Map as Mapa } from 'maplibre-gl'
 import type { Area, Ciudad, Monumento } from './ciudad'
 import { nodo } from './dom'
@@ -31,9 +31,10 @@ export function iniciarBuscador(mapa: Mapa, ciudad: Ciudad, area: Area, datos: s
   const globo = new Popup({ closeButton: true, focusAfterOpen: false, maxWidth: '270px', offset: 8 })
 
   const monumentos: Lugar[] = [...area.monumentos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((m) => ({
-    nombre: m.nombre, alias: m.alias ?? [], conocido: true, detalle: `${m.estimada ? 'aprox. ' : ''}${m.altura.toLocaleString('es-MX')} m`, clave: claves([m.nombre, ...m.alias ?? []]), orden: -1, centro: m.centro, monumento: m, tipo: 'Monumento' }))
+    nombre: m.nombre, alias: m.alias ?? [], conocido: true, detalle: `${m.estimada ? 'aprox. ' : ''}${m.altura.toLocaleString('es-MX')} m`, clave: claves([m.nombre, ...m.alias ?? []]), orden: -1, centro: m.centro, monumento: m, tipo: m.lista === false ? 'Edificio' : 'Monumento' }))
   const grupos = new Map<string, Lugar[]>()
-  for (const l of monumentos) { const c = l.monumento!.categoria ?? 'Otros'; grupos.set(c, [...grupos.get(c) ?? [], l]) }
+  const enLista = monumentos.filter((l) => l.monumento!.lista !== false)
+  for (const l of enLista) { const c = l.monumento!.categoria ?? 'Otros'; grupos.set(c, [...grupos.get(c) ?? [], l]) }
   const porCategoria = [...grupos].sort(([a], [b]) => Number(a === 'Otros') - Number(b === 'Otros') || a.localeCompare(b, 'es'))
   /** El mismo sitio en OpenStreetMap: mismo nombre a menos de 400 m, o un nombre dentro del otro en el mismo edificio. */
   const repetido = (l: Lugar) => !['Municipio', 'Cerro', 'Colonia', 'Metro', 'Calle'].includes(l.tipo) && monumentos.some((m) => {
@@ -93,7 +94,7 @@ export function iniciarBuscador(mapa: Mapa, ciudad: Ciudad, area: Area, datos: s
   }
   function pintar() {
     const texto = campo.value.trim(), hallados = texto ? buscar(texto) : []
-    aviso.textContent = !texto ? `${monumentos.length} monumentos` : hallados.length > MAXIMO ? `Primeros ${MAXIMO} de ${hallados.length.toLocaleString('es-MX')} resultados`
+    aviso.textContent = !texto ? `${enLista.length} monumentos` : hallados.length > MAXIMO ? `Primeros ${MAXIMO} de ${hallados.length.toLocaleString('es-MX')} resultados`
       : hallados.length ? `${hallados.length} ${hallados.length === 1 ? 'resultado' : 'resultados'}` : todos === monumentos ? 'Cargando lugares…' : 'No encontramos ese lugar. Revisa la escritura o prueba con menos palabras.'
     filas.replaceChildren(...texto ? hallados.slice(0, MAXIMO).map(fila) : porCategoria.flatMap(([c, ls]) => [nodo('h3', {}, c), ...ls.map((l) => fila({ l }))]))
     filas.scrollTop = 0

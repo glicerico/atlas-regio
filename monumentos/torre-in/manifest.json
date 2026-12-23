@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "torre-in",
+  "city_id": "atlas-regio",
+  "author": "glicerico",
+  "license": "CC-BY-4.0",
+  "units": "m",
+  "up": "Y",
+  "base_y": 0,
+  "lod0": "lod0.glb",
+  "lod1": "lod1.glb",
+  "attributes": [
+    "NORMAL",
+    "_PANEL"
+  ],
+  "name": "Torre IN",
+  "center": [
+    -100.37929,
+    25.67045
+  ],
+  "height_m": 100,
+  "height_source": "https://github.com/glicerico/atlas-regio#alturas-de-los-monumentos",
+  "panels": {
+    "0": "vidrio",
+    "1": "vidrio-oscuro",
+    "2": "blanco",
+    "3": "muro",
+    "4": "lamina-roja",
+    "5": "azotea",
+    "6": "sombra",
+    "7": "vidrio-claro"
+  }
+}
