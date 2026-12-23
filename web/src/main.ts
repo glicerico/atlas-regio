@@ -5,6 +5,7 @@ import './estilo.css'
 import { addProtocol, AttributionControl, Map as Mapa, setWorkerUrl } from 'maplibre-gl'
 import trabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Protocol } from 'pmtiles'
+import { afinarCerros, anchosFirmes } from './ajustes'
 import { iniciarBuscador } from './buscar'
 import { iniciarCapas } from './capas'
 import { Ciudad, type Area } from './ciudad'
@@ -27,19 +28,6 @@ const VISTAS: Vista[] = [
   { nombre: 'Todo el valle', centro: [-100.3440, 25.6530], zoom: 13.7, rumbo: 170, inclinacion: 74 },
 ]
 // Equinoccios y solsticios: mes (desde 0) y día.
-/** MapLibre dibuja cada tesela del relieve con una malla de 128 cuadros y datos de un nivel menos: de lejos redondea los picos y borra la M de Chipinque.
- * Las teselas de los cerros usan aquí una malla de 240 (el índice es de 16 bits: no cabe una de 256) y los datos de su propio nivel. Son partes internas de MapLibre: revisar al actualizarlo. */
-function afinarCerros(mapa: Mapa) {
-  const t = mapa.terrain as any, q = t?.tileManager
-  if (!q || typeof t.getTerrainMesh !== 'function' || typeof q._getSourceZoom !== 'function') return
-  // Más cerca no hay datos más finos; más lejos es el horizonte.
-  const fina = (id: { canonical: { z: number } }) => id.canonical.z >= 10 && id.canonical.z <= 13
-  const malla = t.getTerrainMesh.bind(t), normal = { lado: t.meshSize, cache: t._meshCache }, detalle = { lado: 240, cache: {} }
-  t.getTerrainMesh = (id: any, globo: boolean) => { const m = fina(id) ? detalle : normal; t.meshSize = m.lado; t._meshCache = m.cache; return malla(id, globo) }
-  const nivel = q._getSourceZoom.bind(q)
-  q._getSourceZoom = (id: any, fuente: any) => fina(id) ? Math.min(id.overscaledZ, fuente.maxzoom) : nivel(id, fuente)
-}
-
 const FECHAS: Record<string, [number, number]> = { marzo: [2, 20], junio: [5, 21], septiembre: [8, 21], diciembre: [11, 21] }
 
 async function iniciar() {
@@ -89,7 +77,7 @@ async function iniciar() {
   }
   mapa.on('style.load', () => {
     mapa.setTerrain({ source: 'terreno', exaggeration: 1 })
-    afinarCerros(mapa)
+    afinarCerros(mapa); anchosFirmes(mapa)
     mapa.addLayer(ciudad, 'nombres-calles')
     mapa.addLayer(ciudad.sombra, 'ciudad')
     // Media tarde: el sol a 17° da sombras largas sin apagar los colores.
